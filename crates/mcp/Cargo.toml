@@ -18,3 +18,5 @@ log = { workspace = true }
 
 [features]
 embedded = []
+# Omit community links from the standalone offline CLI protocol.
+offline = []

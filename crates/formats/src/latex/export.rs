@@ -25,9 +25,9 @@ pub fn export(doc: &Document) -> String {
 
     let meta = &flow.meta;
     let mut o = String::new();
-    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+    #[cfg(not(any(feature = "offline", all(feature = "embedded", target_arch = "wasm32"))))]
     o.push_str("% Written by WordCraft (https://getartcraft.com/apps/wordcraft).\n");
-    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    #[cfg(any(feature = "offline", all(feature = "embedded", target_arch = "wasm32")))]
     o.push_str("% Written by WordCraft.\n");
     o.push_str("\\documentclass{article}\n");
     o.push_str("\\usepackage[T1]{fontenc}\n");
@@ -474,4 +474,14 @@ fn escape_url(s: &str) -> String {
         o.push(c);
     }
     o
+}
+
+#[cfg(all(test, feature = "offline"))]
+mod offline_tests {
+    #[test]
+    fn latex_header_has_no_promotional_link() {
+        let latex = super::export(&wordcraft_doc::Document::from_text("Generic test text."));
+        assert!(latex.contains("Generic test text."));
+        assert!(!latex.contains("getartcraft.com"));
+    }
 }

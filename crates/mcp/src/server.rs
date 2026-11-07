@@ -183,7 +183,7 @@ impl Server {
                 Ok(json!({
                     "protocolVersion": version,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "wordcraft", "title": "WordCraft", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": "https://getartcraft.com/apps/wordcraft"},
+                    "serverInfo": server_info(),
                     "instructions": initialize_instructions(&self.backend.describe()),
                 }))
             }
@@ -215,14 +215,37 @@ impl Server {
 }
 
 fn initialize_instructions(backend: &str) -> String {
-    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+    #[cfg(not(any(feature = "offline", all(feature = "embedded", target_arch = "wasm32"))))]
     {
         format!(
             "{INSTRUCTIONS} Backend: {backend}. Community: https://discord.gg/artcraft · https://getartcraft.com/apps/wordcraft · https://github.com/storytold/wordcraft"
         )
     }
-    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    #[cfg(any(feature = "offline", all(feature = "embedded", target_arch = "wasm32")))]
     {
         format!("{INSTRUCTIONS} Backend: {backend}.")
+    }
+}
+
+fn server_info() -> Value {
+    let info = json!({"name":"wordcraft", "title":"WordCraft", "version":env!("CARGO_PKG_VERSION")});
+    #[cfg(not(feature = "offline"))]
+    let info = {
+        let mut info = info;
+        info["websiteUrl"] = json!("https://getartcraft.com/apps/wordcraft");
+        info
+    };
+    info
+}
+
+#[cfg(all(test, feature = "offline"))]
+mod offline_tests {
+    #[test]
+    fn initialization_has_no_outside_links() {
+        assert!(super::server_info().get("websiteUrl").is_none());
+        let instructions = super::initialize_instructions("headless");
+        for forbidden in ["http://", "https://", "discord"] {
+            assert!(!instructions.contains(forbidden));
+        }
     }
 }

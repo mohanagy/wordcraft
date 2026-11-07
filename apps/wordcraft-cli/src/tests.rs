@@ -72,6 +72,7 @@ fn a_missing_password_file_is_named_without_the_password() {
 fn unknown_options_are_rejected_before_file_access() {
     assert_eq!(run(&args(&["info", "missing.docx", "--passwrod", "x"])), Err("info: unknown option --passwrod".into()));
     assert_eq!(run(&args(&["render", "missing.docx", "out.png", "--sclae", "2"])), Err("render: unknown option --sclae".into()));
+    #[cfg(not(feature = "offline"))]
     assert_eq!(run(&args(&["zotero", "refresh", "missing.docx", "--prot", "1"])), Err("zotero: unknown option --prot".into()));
 }
 
@@ -193,6 +194,7 @@ fn only_the_opened_file_may_be_other_than_unicode() {
     use std::os::unix::ffi::OsStringExt;
     let latin1 = || OsString::from_vec(b"caf\xe9.docx".to_vec());
     let ok = |raw: Vec<OsString>| text_args(&raw).unwrap().1;
+    #[cfg(not(feature = "offline"))]
     assert_eq!(ok(vec!["zotero".into(), "refresh".into(), latin1()]), Some(PathBuf::from(latin1())));
     assert_eq!(ok(vec!["render".into(), latin1(), "out.png".into(), "--page".into(), "2".into()]), Some(PathBuf::from(latin1())));
     assert_eq!(ok(vec!["run".into(), "--print".into(), "--file".into(), latin1()]), Some(PathBuf::from(latin1())));
@@ -542,4 +544,21 @@ fn script_parse_resolves_paths_against_the_base() {
     let s = script::parse(r#"{"commands":["caret.docEnd"],"save":["o.docx"]}"#, None).unwrap();
     assert_eq!(s.save, vec!["o.docx".to_string()]);
     assert_eq!(s.commands.len(), 1);
+}
+
+#[cfg(feature = "offline")]
+#[test]
+fn offline_cli_does_not_advertise_or_dispatch_network_integrations() {
+    assert!(!USAGE.contains("zotero"));
+    assert!(!USAGE.contains("--connect"));
+    assert!(!SUBCOMMANDS.contains(&"zotero"));
+    assert!(run(&args(&["zotero", "refresh", "missing.docx"])).is_err());
+    assert!(run(&args(&["mcp", "--connect", "127.0.0.1:9"])).is_err());
+}
+
+#[cfg(not(feature = "offline"))]
+#[test]
+fn default_bridge_author_error_keeps_its_original_precedence() {
+    let error = run(&args(&["mcp", "--connect", "bad-address", "--author", "Sample Author"])).unwrap_err().to_string();
+    assert!(error.contains("--author applies to the headless server"), "{error}");
 }

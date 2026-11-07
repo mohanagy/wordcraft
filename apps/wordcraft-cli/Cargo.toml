@@ -13,6 +13,10 @@ path = "src/main.rs"
 [lints]
 workspace = true
 
+[features]
+# Standalone, stdio-only CLI distribution. Default CLI behavior is unchanged.
+offline = ["wordcraft-mcp/offline", "wordcraft-engine/offline"]
+
 [dependencies]
 wordcraft-doc = { workspace = true }
 wordcraft-engine = { workspace = true }

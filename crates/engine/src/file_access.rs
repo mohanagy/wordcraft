@@ -65,6 +65,11 @@ impl Root {
 }
 
 impl AutomationRoots {
+    /// Deny every automation read and write when neither capability was granted.
+    pub fn deny_all() -> Arc<Self> {
+        Arc::new(Self { read: None, write: None })
+    }
+
     /// The roots `read` and `write`, which must be existing folders; `None` when neither is given
     /// (nothing is confined then).
     pub fn new(read: Option<&Path>, write: Option<&Path>) -> Result<Option<Arc<Self>>, String> {
@@ -530,5 +535,17 @@ mod tests {
             }
         }
         assert!(offenders.is_empty(), "use crate::io::{{read_file, write_file, open_path_with, save_path_with}}: {offenders:#?}");
+    }
+}
+
+#[cfg(test)]
+mod denied_capability_tests {
+    #[test]
+    fn no_capabilities_refuse_existing_reads_and_new_writes() {
+        let roots = super::AutomationRoots::deny_all();
+        super::confine(Some(&roots), || {
+            assert!(super::check_read("Cargo.toml").is_err());
+            assert!(super::check_write("not-created.docx").is_err());
+        });
     }
 }

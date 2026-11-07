@@ -115,11 +115,11 @@ pub fn sample_document() -> Document {
         CharProps {
             style: Some("Hyperlink".into()),
             link: {
-                #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+                #[cfg(not(any(feature = "offline", all(feature = "embedded", target_arch = "wasm32"))))]
                 {
                     Some("https://getartcraft.com/".into())
                 }
-                #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+                #[cfg(any(feature = "offline", all(feature = "embedded", target_arch = "wasm32")))]
                 {
                     None
                 }
@@ -232,5 +232,14 @@ mod tests {
             let l = wordcraft_layout::layout(&d, &mut wordcraft_layout::LayoutCache::new(), &Default::default());
             assert!(!l.pages.is_empty());
         }
+    }
+}
+
+#[cfg(all(test, feature = "offline"))]
+mod offline_tests {
+    #[test]
+    fn built_in_sample_has_no_promotional_link() {
+        let document = serde_json::to_string(&super::sample_document()).unwrap();
+        assert!(!document.contains("getartcraft.com"));
     }
 }

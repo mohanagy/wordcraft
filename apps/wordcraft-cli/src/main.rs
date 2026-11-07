@@ -13,7 +13,36 @@ use std::process::ExitCode;
 use serde_json::{Value, json};
 use wordcraft_engine::Session;
 
-const USAGE: &str = "\
+#[cfg(not(feature = "offline"))]
+macro_rules! network_usage {
+    () => {
+        "  wordcraft-cli mcp [--connect HOST:PORT | --author NAME] [--automation-read-root DIR] [--automation-write-root DIR]
+                                              MCP server on stdio (headless, or bridged to the app).
+                                              --automation-read-root / --automation-write-root confine
+                                              the files the agent's commands read (open, insert text
+                                              or picture, mail-merge data, templates…) and write (save,
+                                              export, merge output…) to DIR, links followed; a root left
+                                              out grants none of its access. They apply to the headless
+                                              server and are an error with --connect.
+  wordcraft-cli zotero <command> <file> [--cmd 'id={json}' …] [--save OUT] [--trace] [--port P]
+                                              run a Zotero command on a document (Zotero must be
+                                              running): addEditCitation, addEditBibliography,
+                                              addNote, refresh, removeCodes, setDocPrefs
+                                              (--cmd runs first, e.g. --cmd caret.docEnd)
+"
+    };
+}
+#[cfg(feature = "offline")]
+macro_rules! network_usage {
+    () => {
+        "  wordcraft-cli mcp [--author NAME] [--automation-read-root DIR] [--automation-write-root DIR]\n\
+                                              offline MCP server on stdio; omitted roots grant no file access.\n\
+"
+    };
+}
+
+const USAGE: &str = concat!(
+    "\
 wordcraft-cli — WordCraft from the command line
 
 USAGE:
@@ -43,20 +72,9 @@ USAGE:
                                               documents and with {\"id\": N} makes one active
   wordcraft-cli commands [--json]             list every command
   wordcraft-cli parity [--markdown]           feature-catalog parity
-  wordcraft-cli mcp [--connect HOST:PORT | --author NAME] [--automation-read-root DIR] [--automation-write-root DIR]
-                                              MCP server on stdio (headless, or bridged to the app).
-                                              --automation-read-root / --automation-write-root confine
-                                              the files the agent's commands read (open, insert text
-                                              or picture, mail-merge data, templates…) and write (save,
-                                              export, merge output…) to DIR, links followed; a root left
-                                              out grants none of its access. They apply to the headless
-                                              server and are an error with --connect.
-  wordcraft-cli zotero <command> <file> [--cmd 'id={json}' …] [--save OUT] [--trace] [--port P]
-                                              run a Zotero command on a document (Zotero must be
-                                              running): addEditCitation, addEditBibliography,
-                                              addNote, refresh, removeCodes, setDocPrefs
-                                              (--cmd runs first, e.g. --cmd caret.docEnd)
-  wordcraft-cli [<command>] -h | --help       this help
+",
+    network_usage!(),
+    "  wordcraft-cli [<command>] -h | --help       this help
   wordcraft-cli --version
 
 A password-protected Word file is opened with --password PASS, --password-file PATH or the
@@ -68,10 +86,23 @@ Paper: documents created here, and HTML, Markdown and text files (which give no 
 the system region's paper (A4, or Letter in the US and other Letter regions), read from
 LC_ALL / LC_PAPER / LANG or the platform. Set WORDCRAFT_REGION=en-US (or another tag) for the
 same output on every machine.
-";
+"
+);
 
 /// The subcommands, in `USAGE` order; `--help` or `-h` after any of them prints `USAGE` (#968).
-const SUBCOMMANDS: &[&str] = &["convert", "info", "text", "inspect", "render", "run", "commands", "parity", "mcp", "zotero"];
+const SUBCOMMANDS: &[&str] = &[
+    "convert",
+    "info",
+    "text",
+    "inspect",
+    "render",
+    "run",
+    "commands",
+    "parity",
+    "mcp",
+    #[cfg(not(feature = "offline"))]
+    "zotero",
+];
 
 fn wants_help(cmd: &str, rest: &[String]) -> bool {
     SUBCOMMANDS.contains(&cmd) && rest.iter().any(|a| a == "--help" || a == "-h")
@@ -100,7 +131,15 @@ fn open(path: &Path, password: Option<&str>) -> Result<Session, String> {
 
 /// The commands that open a file, and which of their arguments not starting with `--` it is (as
 /// `pos` counts). `run` opens the value of `--file`.
-const OPENS_FILE: &[(&str, usize)] = &[("convert", 0), ("info", 0), ("text", 0), ("inspect", 0), ("render", 0), ("zotero", 1)];
+const OPENS_FILE: &[(&str, usize)] = &[
+    ("convert", 0),
+    ("info", 0),
+    ("text", 0),
+    ("inspect", 0),
+    ("render", 0),
+    #[cfg(not(feature = "offline"))]
+    ("zotero", 1),
+];
 
 /// The arguments as text. Only the file the command opens may have a name that isn't valid Unicode,
 /// such as a Latin-1 one (#1440): it comes back as the path to open, and lossy among the arguments.
@@ -324,6 +363,7 @@ const RUN_OPTIONS: &[OptionSpec] = &[
 const COMMANDS_OPTIONS: &[OptionSpec] = &[OptionSpec { name: "--json", takes_value: false }];
 const PARITY_OPTIONS: &[OptionSpec] = &[OptionSpec { name: "--markdown", takes_value: false }];
 const MCP_OPTIONS: &[OptionSpec] = &[OptionSpec { name: "--connect", takes_value: true }, OptionSpec { name: "--author", takes_value: true }];
+#[cfg(any(test, not(feature = "offline")))]
 const ZOTERO_OPTIONS: &[OptionSpec] = &[
     OptionSpec { name: "--cmd", takes_value: true },
     OptionSpec { name: "--save", takes_value: true },
@@ -606,11 +646,20 @@ fn run<S: AsRef<OsStr>>(args: &[S]) -> Result<(), Failure> {
                         .into(),
                 );
             }
+            #[cfg(feature = "offline")]
+            if let Some(addr) = connect.as_ref().filter(|addr| !valid_connect_addr(addr)) {
+                return Err(format!("mcp: --connect needs HOST:PORT with a numeric port, got `{addr}`").into());
+            }
+            #[cfg(feature = "offline")]
+            let roots = Some(roots.unwrap_or_else(wordcraft_engine::file_access::AutomationRoots::deny_all));
             let backend: Box<dyn wordcraft_mcp::Backend> = match connect {
                 // The app's user name is the person's own setting; don't rewrite it from a flag.
                 Some(_) if author.is_some() => {
                     return Err("mcp: --author applies to the headless server; with --connect, run file.setAuthor".into());
                 }
+                #[cfg(feature = "offline")]
+                Some(_) => return Err("mcp: --connect is disabled in the offline build; use stdio".into()),
+                #[cfg(not(feature = "offline"))]
                 Some(addr) => {
                     // A malformed address must fail at startup, not on every tool call the lazy
                     // remote would retry it with.
@@ -654,6 +703,7 @@ fn run<S: AsRef<OsStr>>(args: &[S]) -> Result<(), Failure> {
             // A client that closes our stdout has hung up: `serve` returns BrokenPipe and we end cleanly.
             Ok(server.serve(stdin.lock(), std::io::stdout())?)
         }
+        #[cfg(not(feature = "offline"))]
         "zotero" => {
             validate_options("zotero", &rest, ZOTERO_OPTIONS)?;
             let paths = positionals(&rest, ZOTERO_OPTIONS);
@@ -702,6 +752,7 @@ fn run<S: AsRef<OsStr>>(args: &[S]) -> Result<(), Failure> {
 }
 
 /// At most 400 characters of `s`, for traces.
+#[cfg(not(feature = "offline"))]
 fn clip(s: &str) -> String {
     match s.char_indices().nth(400) {
         Some((i, _)) => format!("{}…", s.get(..i).unwrap_or(s)),
@@ -713,6 +764,7 @@ fn clip(s: &str) -> String {
 /// line: backslashes, control characters (newline, escape, C1…), line separators and bidi
 /// overrides are shown as escapes (`\\`, `\n`, `\u{1b}`), so it can't end its line, drive the
 /// terminal or pass for other output.
+#[cfg(any(test, not(feature = "offline")))]
 fn escape_peer(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
@@ -760,6 +812,7 @@ fn main() -> ExitCode {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     // Language packs installed in the suite's font store are used; `proof.installPack` installs
     // only while the person has turned downloading on in the app.
+    #[cfg(not(feature = "offline"))]
     wordcraft_engine::packs::use_font_store(false);
     if let Some(source) = wordcraft_engine::packs::index_override() {
         eprintln!("wordcraft-cli: Language packs come from a test source: {source}");

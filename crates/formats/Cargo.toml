@@ -31,3 +31,4 @@ proptest = { workspace = true }
 
 [features]
 embedded = []
+offline = []
