@@ -174,7 +174,9 @@ pub(super) fn developer(app: &mut WordApp, ui: &mut Ui) {
 pub(super) fn help(app: &mut WordApp, ui: &mut Ui) {
     group(ui, "Help", None, app, |ui, app| {
         big(ui, app, "help", "Help", "ui.dialog", json!({"name": "about"}), false);
+        #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
         big(ui, app, "checkForUpdates", "Check for\nUpdates…", "ui.checkForUpdates", json!({}), false);
+        #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
         big(ui, app, "discord", "Community\nDiscord", "ui.discord", json!({}), false);
     });
     group(ui, "Agents", None, app, |ui, app| {

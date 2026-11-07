@@ -58,7 +58,13 @@ fn craft_fonts(dir: &std::path::Path) -> Result<(String, Vec<String>), String> {
         };
         // Arabic interface faces are small, so the web build keeps them too.
         let small_ui_face = scripts.split(',').any(|s| matches!(s.trim(), "Arab" | "Geor"));
-        if wasm && !small_ui_face {
+        let lite = std::env::var_os("CARGO_FEATURE_EMBEDDED_LITE").is_some() && wasm;
+        let lite_hebrew = lite && scripts.split(',').any(|s| s.trim() == "Hebr");
+        if wasm && !small_ui_face && !lite_hebrew {
+            continue;
+        }
+        let lite = std::env::var_os("CARGO_FEATURE_EMBEDDED_LITE").is_some() && wasm;
+        if lite && scripts.split(',').any(|s| matches!(s.trim(), "Jpan" | "Hans" | "Hant" | "Hang" | "Kore" | "Thai" | "Telu" | "Deva" | "Geor")) {
             continue;
         }
         let path = dir.join(file).canonicalize().map_err(|e| format!("{file}: {e}"))?;

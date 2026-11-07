@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-11-07T00:47:06.440410+00:00",
+  "base": "08afab50b6a1ed19f9af55bb9f74d18f5e17bfa0",
+  "branch": "embed/profile",
+  "pushes": false,
+  "workspaceUnitRun": {
+    "passed": 4157,
+    "failed": 0,
+    "ignored": 4,
+    "command": "cargo test --workspace --lib --bins --features wordcraft-ui-egui/embedded -- --test-threads=1"
+  },
+  "targetedFinalProtocolTests": {
+    "passed": 13,
+    "failed": 0,
+    "command": "cargo test -p wordcraft-ui-egui --lib --features embedded host_ -- --test-threads=1"
+  },
+  "strictEmbeddedFeatureClippy": "PASS",
+  "formatAndDiffCheck": "PASS",
+  "defaultCi": {
+    "status": "PASS",
+    "steps": 9,
+    "scope": "Default full repository cargo xtask ci, including unit tests, interface audit, language data, doctests, assets, layers, wasm"
+  },
+  "fullAndLiteRelease": "PASS: Trunk release, pinned translations/fonts, Binaryen -Oz",
+  "sizeReports": [
+    "size-web.json",
+    "size-web-lite.json"
+  ],
+  "stringAudit": "artifact-search.json",
+  "browserChecks": "browser-results.json",
+  "limits": [
+    "Ignored tests were not run.",
+    "The original host blank-document bytes were not provided; exact original normalization cause is unknown.",
+    "Protocol 1 has no save IDs; see CHANGES.md for conservative timeout/late-ack handling.",
+    "Optional lite build measured; full browser protocol acceptance used the full embedded build."
+  ],
+  "preOptimization": {
+    "file": "wordcraft-web-7dead47329e1eea1_bg.wasm",
+    "beforeWasmOptBytes": 74183322,
+    "beforeWasmOptSha256": "a2897a4a69d9502756652399d30ed35514cdd158b377715c229025faa86bfd1d",
+    "optimization": "Binaryen 133 wasm-opt -Oz"
+  }
+}

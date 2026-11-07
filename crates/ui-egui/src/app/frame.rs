@@ -71,6 +71,7 @@ impl WordApp {
                 if moved(self) {
                     return;
                 }
+                #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
                 crate::language_packs::bar(self, ui);
                 chrome::status_bar(self, ui);
                 panes::show(self, ui);
@@ -113,6 +114,7 @@ impl WordApp {
             return;
         }
         self.refocus_after_chrome_click(ctx);
+        #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
         if let Some(url) = self.canvas.open_url.take() {
             ctx.open_url(egui::OpenUrl::new_tab(url));
         }
@@ -122,6 +124,8 @@ impl WordApp {
     pub(super) fn sync_title_and_frame(&mut self, ctx: &egui::Context, t0: f64) {
         // With native windows the viewport driver gives the window its title.
         let title = self.window_title();
+        #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique("embedded-page-title"), title.clone()));
         if title != self.sent_title {
             if !self.windows.driven() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));

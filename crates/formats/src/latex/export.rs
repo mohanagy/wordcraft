@@ -25,7 +25,10 @@ pub fn export(doc: &Document) -> String {
 
     let meta = &flow.meta;
     let mut o = String::new();
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
     o.push_str("% Written by WordCraft (https://getartcraft.com/apps/wordcraft).\n");
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    o.push_str("% Written by WordCraft.\n");
     o.push_str("\\documentclass{article}\n");
     o.push_str("\\usepackage[T1]{fontenc}\n");
     if w.uses.ulem {

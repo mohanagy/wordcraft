@@ -266,7 +266,10 @@ pub fn contributors_ui(ui: &mut egui::Ui) {
                         if i > 0 {
                             ui.label(RichText::new("·").weak());
                         }
+                        #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
                         ui.hyperlink_to(c.name(v.names), format!("https://github.com/{}", c.login)).on_hover_text(c.summary());
+                        #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+                        ui.label(c.name(v.names));
                     }
                 });
             });
@@ -401,8 +404,7 @@ fn table(ui: &mut egui::Ui, list: &[&Contributor], v: &mut View) {
             for (c, cells) in list.iter().zip(rows) {
                 body.row(h, |mut row| {
                     row.col(|ui| {
-                        aligned(ui, false, |ui| ui.hyperlink_to(c.name(v.names), format!("https://github.com/{}", c.login)))
-                            .on_hover_text(c.summary());
+                        aligned(ui, false, |ui| contributor_name(ui, &c.name(v.names), c.login)).on_hover_text(c.summary());
                     });
                     for text in cells {
                         row.col(|ui| {
@@ -469,6 +471,18 @@ pub fn models_ui(ui: &mut egui::Ui) {
             });
         });
     });
+}
+
+fn contributor_name(ui: &mut egui::Ui, name: &str, login: &str) -> egui::Response {
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+    {
+        ui.hyperlink_to(name, format!("https://github.com/{login}"))
+    }
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    {
+        let _ = login;
+        ui.label(name)
+    }
 }
 
 #[cfg(test)]

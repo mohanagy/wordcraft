@@ -184,10 +184,7 @@ impl Server {
                     "protocolVersion": version,
                     "capabilities": {"tools": {}, "resources": {}},
                     "serverInfo": {"name": "wordcraft", "title": "WordCraft", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": "https://getartcraft.com/apps/wordcraft"},
-                    "instructions": format!(
-                        "{INSTRUCTIONS} Backend: {}. Community: https://discord.gg/artcraft · https://getartcraft.com/apps/wordcraft · https://github.com/storytold/wordcraft",
-                        self.backend.describe()
-                    ),
+                    "instructions": initialize_instructions(&self.backend.describe()),
                 }))
             }
             "ping" => Ok(json!({})),
@@ -214,5 +211,18 @@ impl Server {
             }
             other => Err((METHOD_NOT_FOUND, format!("method not found: {other}"))),
         }
+    }
+}
+
+fn initialize_instructions(backend: &str) -> String {
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+    {
+        format!(
+            "{INSTRUCTIONS} Backend: {backend}. Community: https://discord.gg/artcraft · https://getartcraft.com/apps/wordcraft · https://github.com/storytold/wordcraft"
+        )
+    }
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    {
+        format!("{INSTRUCTIONS} Backend: {backend}.")
     }
 }

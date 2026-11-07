@@ -122,6 +122,10 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             tabs.push((ct.to_string(), false));
         }
     }
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    tabs.retain(|(name, _)| {
+        (name != "Home" || crate::embedded::visible(ui.ctx(), "homeTab")) && (name != "Zotero" || crate::embedded::visible(ui.ctx(), "citationsTab"))
+    });
     {
         let names: Vec<&str> = tabs.iter().map(|(n, _)| n.as_str()).collect();
         let next = resolve_tab(&app.ui.tab, &names);
@@ -140,6 +144,9 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                     ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
                     // Share, Editing mode and Comments keep their room; the tabs get what is left of it
                     // (#897, #2026), and the buttons give up their labels before a tab is drawn over them.
+                    let show_share = embedded_share(ui.ctx());
+                    let show_comments = embedded_control(ui.ctx(), "comments");
+                    let show_editing = embedded_control(ui.ctx(), "editingMode");
                     let share = tl!("Share");
                     let editing_label = if app.session.doc.settings.track_changes { tl!("Reviewing") } else { tl!("Editing") };
                     let comments = tl!("Comments");
@@ -152,7 +159,11 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                         let editing = crate::widgets::icon_text_button_width(ui, editing_label, regular(12.0), true, labels);
                         let comment = crate::widgets::icon_text_button_width(ui, comments, regular(12.0), false, labels);
                         // The gaps (6 + 4 + 8) and the strip's margin.
-                        spaced(share_button) + spaced(editing) + spaced(comment) + 18.0 + 12.0
+                        (if show_share { spaced(share_button) + 6.0 } else { 0.0 })
+                            + (if show_editing { spaced(editing) + 4.0 } else { 0.0 })
+                            + (if show_comments { spaced(comment) } else { 0.0 })
+                            + 8.0
+                            + 12.0
                     };
                     let button_levels = [button_widths(0), button_widths(1), button_widths(2)];
                     let labels: Vec<&str> = tabs.iter().map(|(tab, custom)| if *custom { tab.as_str() } else { tl!(tab) }).collect();
@@ -173,57 +184,63 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                         // tabs took clicks that did nothing, so the empty window had no way back to
                         // the Start screen (#3045).
                         ui.add_enabled_ui(app.has_document(), |ui| {
-                            let (share_size, share_text) =
-                                if plan.buttons < 2 { (((share_w + 36.0).max(74.0), 24.0), true) } else { ((30.0, 24.0), false) };
-                            let (r, resp) = ui.allocate_exact_size(vec2(share_size.0, share_size.1), Sense::click());
-                            ui.painter().rect_filled(r, 4.0, if resp.hovered() { t.accent_text } else { t.accent });
-                            let rtl = crate::rtl::on();
-                            let icon_x = if share_text { crate::rtl::lead_x(rtl, r, 14.0) } else { r.center().x };
-                            icons::paint(
-                                ui.painter(),
-                                Rect::from_center_size(pos2(icon_x, r.center().y), vec2(14.0, 14.0)),
-                                "share",
-                                t.on_accent,
-                                t.on_accent,
-                            );
-                            if share_text {
-                                ui.painter().text(
-                                    pos2(crate::rtl::lead_x(rtl, r, 26.0), r.center().y),
-                                    crate::rtl::lead_center(rtl),
-                                    share,
-                                    medium(12.0),
+                            if show_share {
+                                let (share_size, share_text) =
+                                    if plan.buttons < 2 { (((share_w + 36.0).max(74.0), 24.0), true) } else { ((30.0, 24.0), false) };
+                                let (r, resp) = ui.allocate_exact_size(vec2(share_size.0, share_size.1), Sense::click());
+                                ui.painter().rect_filled(r, 4.0, if resp.hovered() { t.accent_text } else { t.accent });
+                                let rtl = crate::rtl::on();
+                                let icon_x = if share_text { crate::rtl::lead_x(rtl, r, 14.0) } else { r.center().x };
+                                icons::paint(
+                                    ui.painter(),
+                                    Rect::from_center_size(pos2(icon_x, r.center().y), vec2(14.0, 14.0)),
+                                    "share",
+                                    t.on_accent,
                                     t.on_accent,
                                 );
-                            }
-                            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, share));
-                            if resp.on_hover_text(tl!("Export a copy to share (PDF, Word document)")).clicked() {
-                                let _ = app.run("ui.backstage", json!({"value": true, "page": "export"}));
-                            }
-                            ui.add_space(6.0);
-                            let track = app.session.doc.settings.track_changes;
-                            let mode = if plan.buttons == 0 {
-                                crate::widgets::icon_text_menu_button(ui, "pencil", editing_label, regular(12.0))
-                            } else {
-                                crate::widgets::icon_only_button(ui, "pencil", editing_label, regular(12.0), true)
-                            };
-                            crate::rtl::menu(&mode).show(|ui| {
-                                if ui.selectable_label(!track, tl!(tl!("Editing — edit the document directly"))).clicked() {
-                                    let _ = app.run("review.trackChanges", json!({"value": false}));
-                                    ui.close();
+                                if share_text {
+                                    ui.painter().text(
+                                        pos2(crate::rtl::lead_x(rtl, r, 26.0), r.center().y),
+                                        crate::rtl::lead_center(rtl),
+                                        share,
+                                        medium(12.0),
+                                        t.on_accent,
+                                    );
                                 }
-                                if ui.selectable_label(track, tl!(tl!("Reviewing — edits become suggestions"))).clicked() {
-                                    let _ = app.run("review.trackChanges", json!({"value": true}));
-                                    ui.close();
+                                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, share));
+                                if resp.on_hover_text(tl!("Export a copy to share (PDF, Word document)")).clicked() {
+                                    let _ = app.run("ui.backstage", json!({"value": true, "page": "export"}));
                                 }
-                            });
-                            ui.add_space(4.0);
-                            let comments_button = if plan.buttons == 0 {
-                                crate::widgets::icon_text_button(ui, "comment", comments, regular(12.0))
-                            } else {
-                                crate::widgets::icon_only_button(ui, "comment", comments, regular(12.0), false)
-                            };
-                            if comments_button.clicked() {
-                                let _ = app.run("view.commentsPane", json!({}));
+                                ui.add_space(6.0);
+                            }
+                            if show_editing {
+                                let track = app.session.doc.settings.track_changes;
+                                let mode = if plan.buttons == 0 {
+                                    crate::widgets::icon_text_menu_button(ui, "pencil", editing_label, regular(12.0))
+                                } else {
+                                    crate::widgets::icon_only_button(ui, "pencil", editing_label, regular(12.0), true)
+                                };
+                                crate::rtl::menu(&mode).show(|ui| {
+                                    if ui.selectable_label(!track, tl!(tl!("Editing — edit the document directly"))).clicked() {
+                                        let _ = app.run("review.trackChanges", json!({"value": false}));
+                                        ui.close();
+                                    }
+                                    if ui.selectable_label(track, tl!(tl!("Reviewing — edits become suggestions"))).clicked() {
+                                        let _ = app.run("review.trackChanges", json!({"value": true}));
+                                        ui.close();
+                                    }
+                                });
+                                ui.add_space(4.0);
+                            }
+                            if show_comments {
+                                let comments_button = if plan.buttons == 0 {
+                                    crate::widgets::icon_text_button(ui, "comment", comments, regular(12.0))
+                                } else {
+                                    crate::widgets::icon_only_button(ui, "comment", comments, regular(12.0), false)
+                                };
+                                if comments_button.clicked() {
+                                    let _ = app.run("view.commentsPane", json!({}));
+                                }
                             }
                         });
                         ui.add_space(8.0);
@@ -459,3 +476,27 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
 
 #[cfg(test)]
 mod tests;
+
+fn embedded_share(ctx: &egui::Context) -> bool {
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    {
+        crate::embedded::visible(ctx, "share")
+    }
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+    {
+        let _ = ctx;
+        true
+    }
+}
+
+fn embedded_control(ctx: &egui::Context, key: &str) -> bool {
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    {
+        crate::embedded::visible(ctx, key)
+    }
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+    {
+        let _ = (ctx, key);
+        true
+    }
+}

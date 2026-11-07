@@ -96,7 +96,7 @@ fn status(app: &WordApp) -> Value {
 
 #[cfg(target_arch = "wasm32")]
 fn start(_app: &mut WordApp, _cmd: Command, _ctx: Option<egui::Context>) -> Result<Value, String> {
-    Err("Zotero works with the WordCraft desktop app".into())
+    Err(crate::display_text("Zotero works with the WordCraft desktop app").into_owned())
 }
 
 #[cfg(not(target_arch = "wasm32"))]

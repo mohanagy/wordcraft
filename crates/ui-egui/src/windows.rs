@@ -568,6 +568,15 @@ impl WordApp {
 
     /// The drawn window's title: its document's name as View › Window › Switch Windows gives it.
     pub(crate) fn window_title(&self) -> String {
+        #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+        {
+            let brand = crate::embedded::name();
+            return if self.has_document() {
+                format!("{}{} — {brand}", self.title_stem(), if self.session.dirty { " •" } else { "" })
+            } else {
+                brand
+            };
+        }
         if !self.has_document() {
             return "WordCraft".to_string();
         }

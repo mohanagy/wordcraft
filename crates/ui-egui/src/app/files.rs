@@ -448,6 +448,10 @@ impl WordApp {
             } else {
                 self.run("file.open", json!({"path": name, "data": wordcraft_engine::cmd::insert::base64_encode(&bytes)}))
             };
+            #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+            if self.services.host_save.is_some() {
+                crate::embedded::complete_host_open(self, &r);
+            }
             if r.is_ok() {
                 self.ui.backstage = false;
             }

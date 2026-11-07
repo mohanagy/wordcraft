@@ -265,7 +265,8 @@ impl WordApp {
             legacy_dark: _,
             nav_tab: _,
             nav_pane: _,
-            show_discord: _,
+            #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+                show_discord: _,
             author: _,
             window: _,
             language: _,

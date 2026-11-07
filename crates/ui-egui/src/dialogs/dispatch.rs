@@ -1112,6 +1112,14 @@ fn about_dialog(ui: &mut Ui, d: &mut Dialog) -> bool {
     let Dialog::About { tab } = d else {
         return false;
     };
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    {
+        ui.set_width(360.0);
+        ui.heading(crate::embedded::name());
+        ui.label(tl!("Document editor"));
+        ui.label(format!("Version {}", env!("CARGO_PKG_VERSION")));
+        return super::chrome::close_button(ui);
+    }
     ui.set_width(820.0);
     let names = ["About", "Contributors", "Models", "Language data"].map(|n| tl!(n).to_string());
     if let Some(i) = crate::widgets::dialog_tabs(ui, &names, *tab as usize) {
@@ -1123,16 +1131,30 @@ fn about_dialog(ui: &mut Ui, d: &mut Dialog) -> bool {
         2 => crate::credits::models_ui(ui),
         3 => crate::language_packs::about_tab(ui),
         _ => {
-            ui.label(egui::RichText::new(tl!("WordCraft")).font(semibold(22.0)));
+            ui.label(egui::RichText::new(crate::display_text(tl!("WordCraft")).as_ref()).font(semibold(22.0)));
             let build = option_env!("WORDCRAFT_BUILD_SHA").map(|s| s.get(..8).unwrap_or(s)).unwrap_or(tl!("development build"));
             ui.label(crate::i18n::fmt(tl!("Version {version} ({build})"), &[("version", env!("CARGO_PKG_VERSION")), ("build", build)]));
-            ui.label(tl!("A free, open-source word processor written from scratch in Rust.\nPart of the Crafting Apps from the ArtCraft team."));
+            ui.label(
+                crate::display_text(tl!(
+                    "A free, open-source word processor written from scratch in Rust.\nPart of the Crafting Apps from the ArtCraft team."
+                ))
+                .as_ref(),
+            );
             ui.add_space(6.0);
+            #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
             ui.hyperlink_to(tl!("getartcraft.com/apps/wordcraft"), "https://getartcraft.com/apps/wordcraft");
+            #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
             ui.hyperlink_to(tl!("Join us on Discord: discord.gg/artcraft"), "https://discord.gg/artcraft");
+            #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
             ui.hyperlink_to(tl!("Source code: github.com/storytold/wordcraft"), "https://github.com/storytold/wordcraft");
             ui.add_space(6.0);
-            ui.label(egui::RichText::new(tl!("MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.")).small().weak());
+            ui.label(
+                egui::RichText::new(
+                    crate::display_text(tl!("MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.")).as_ref(),
+                )
+                .small()
+                .weak(),
+            );
         }
     }
     // One Close button: About has nothing to cancel.
@@ -1304,9 +1326,9 @@ fn encrypt_password_dialog(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bo
         ui.end_row();
     });
     ui.label(
-        egui::RichText::new(tl!(
+        egui::RichText::new(crate::display_text(tl!(
             "Keep the password somewhere safe: without it nobody, WordCraft included, can open the document. Leave both boxes empty to remove the password."
-        ))
+        )).as_ref())
         .small()
         .weak(),
     );

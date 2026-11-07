@@ -65,3 +65,7 @@ zip = { workspace = true }
 [build-dependencies]
 serde_json = { workspace = true }
 toml = "1"
+
+[features]
+embedded-lite = ["embedded", "wordcraft-fonts/embedded-lite"]
+embedded = ["wordcraft-engine/embedded"]

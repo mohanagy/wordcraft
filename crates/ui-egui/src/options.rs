@@ -234,16 +234,20 @@ fn general(app: &mut WordApp, ui: &mut Ui) {
     {
         let _ = app.run("view.darkMode", json!({"value": dark_page}));
     }
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
     ui.checkbox(&mut app.ui.show_discord, tl!("Show the community button in the title bar"));
     default_app_button(app, ui);
     ui.add_space(8.0);
     section(ui, "Start-up");
     let mut start = app.ui.start_screen;
     if ui
-        .checkbox(&mut start, tl!("Show the Start screen when WordCraft starts"))
-        .on_hover_text(tl!(
-            "On: WordCraft opens on File › Home, with a blank document, the templates and your recent documents. Off: it opens a blank document."
-        ))
+        .checkbox(&mut start, crate::display_text(tl!("Show the Start screen when WordCraft starts")).as_ref())
+        .on_hover_text(
+            crate::display_text(tl!(
+                "On: WordCraft opens on File › Home, with a blank document, the templates and your recent documents. Off: it opens a blank document."
+            ))
+            .as_ref(),
+        )
         .changed()
     {
         let _ = app.run("ui.startScreen", json!({"value": start}));
@@ -481,7 +485,11 @@ fn save(app: &mut WordApp, ui: &mut Ui) {
     // The browser can't write to the user's files, so AutoSave can't be turned on there (#176).
     let browser = app.autosave_block() == Some(crate::AutoSaveBlock::Browser);
     let mut autosave = app.autosave && !browser;
-    let r = ui.add_enabled_ui(!browser, |ui| ui.checkbox(&mut autosave, tl!("AutoSave documents you have saved in WordCraft"))).inner;
+    let r = ui
+        .add_enabled_ui(!browser, |ui| {
+            ui.checkbox(&mut autosave, crate::display_text(tl!("AutoSave documents you have saved in WordCraft")).as_ref())
+        })
+        .inner;
     if browser {
         r.on_disabled_hover_text(crate::AutoSaveBlock::Browser.reason());
     } else if r.changed() {
@@ -518,7 +526,10 @@ fn language(app: &mut WordApp, ui: &mut Ui) {
     let text = if crate::ribbon::caret_no_proof(app) {
         tl!("The text at the insertion point is marked Do not check spelling or grammar.").to_string()
     } else if !crate::ribbon::caret_language_proofed(app) {
-        crate::i18n::fmt(tl!("{language}: WordCraft doesn't check spelling or grammar in this language yet."), &[("language", &lang)])
+        crate::i18n::fmt(
+            crate::display_text(tl!("{language}: WordCraft doesn't check spelling or grammar in this language yet.")).as_ref(),
+            &[("language", &lang)],
+        )
     } else {
         let unreadable = crate::ribbon::caret_unreadable_dictionary(app);
         crate::chrome::dictionary_problem(&lang, &unreadable, crate::ribbon::caret_missing_dictionary(app))
@@ -526,10 +537,12 @@ fn language(app: &mut WordApp, ui: &mut Ui) {
     };
     ui.label(RichText::new(text).small().weak());
     ui.add_space(8.0);
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
     crate::language_packs::your_languages_section(app, ui);
     ui.add_space(8.0);
     section(ui, "Dictionaries");
     dictionaries(app, ui);
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
     crate::language_packs::add_language_window(app, &ui.ctx().clone());
 }
 
@@ -877,17 +890,17 @@ fn overlay<T: DeserializeOwned>(
 fn default_app_button(app: &mut WordApp, ui: &mut Ui) {
     if app.services.make_default_app.is_some() {
         let hint = if cfg!(target_os = "windows") {
-            tl!("Opens Settings › Default apps, where you choose WordCraft for .docx and the other document types.")
+            crate::display_text(tl!("Opens Settings › Default apps, where you choose WordCraft for .docx and the other document types.")).into_owned()
         } else {
-            tl!("Opens .docx, .doc, .rtf and .odt files and Word templates with WordCraft from now on.")
+            crate::display_text(tl!("Opens .docx, .doc, .rtf and .odt files and Word templates with WordCraft from now on.")).into_owned()
         };
-        if ui.button(tl!("Make WordCraft the default for Word documents…")).on_hover_text(hint).clicked() {
+        if ui.button(crate::display_text(tl!("Make WordCraft the default for Word documents…")).as_ref()).on_hover_text(hint).clicked() {
             // Straight to the hook, not through `run`: only a click may change system defaults.
             let _ = app.make_default_app();
         }
     } else if cfg!(target_os = "macos") {
         ui.label(
-            egui::RichText::new(tl!("To open Word documents with WordCraft by default: select one in Finder, choose File › Get Info, pick WordCraft under Open with, then click Change All."))
+            egui::RichText::new(crate::display_text(tl!("To open Word documents with WordCraft by default: select one in Finder, choose File › Get Info, pick WordCraft under Open with, then click Change All.")).as_ref())
                 .small()
                 .weak(),
         );

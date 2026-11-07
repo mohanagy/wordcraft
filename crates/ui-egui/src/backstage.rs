@@ -119,6 +119,10 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             }
             ui.add_space(if mac { 12.0 } else { 6.0 });
             for (id, label, icon) in PAGES {
+                #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+                if !crate::embedded::page_visible(ui.ctx(), id) {
+                    continue;
+                }
                 // No document open (#1129): Info, Save, Save As, Print and Export are greyed out.
                 let on = has_document || works_without_document(id);
                 let (r, resp) = ui.add_enabled_ui(on, |ui| ui.allocate_exact_size(vec2(200.0, 38.0), Sense::click())).inner;
@@ -155,7 +159,11 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                 }
             }
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
-                for (label, id) in [("About", "about"), ("Discord community", "discord")] {
+                for (label, id) in [
+                    ("About", "about"),
+                    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+                    ("Discord community", "discord"),
+                ] {
                     let (r, resp) = ui.allocate_exact_size(vec2(200.0, 32.0), Sense::click());
                     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), tl!(label)));
                     if resp.hovered() {
@@ -251,6 +259,10 @@ fn recovery_page(app: &mut WordApp, ui: &mut Ui) {
 /// Opens a side-menu page, as a click on it (or its keytip) does. Without a document only the
 /// pages that work without one open.
 pub(crate) fn go_to_page(app: &mut WordApp, id: &str) {
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    if app.ctx.as_ref().is_some_and(|ctx| !crate::embedded::page_visible(ctx, id)) {
+        return;
+    }
     if !app.has_document() && !works_without_document(id) {
         return;
     }
@@ -667,8 +679,8 @@ fn open_page(app: &mut WordApp, ui: &mut Ui) {
     // doesn't show up, WordCraft's own browser is always one click away.
     #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
     if ui
-        .button(egui::RichText::new(tl!("Browse in WordCraft…")).font(medium(14.0)))
-        .on_hover_text(tl!("Open a file with WordCraft's own browser when the system file dialog doesn't appear."))
+        .button(egui::RichText::new(crate::display_text(tl!("Browse in WordCraft…")).as_ref()).font(medium(14.0)))
+        .on_hover_text(crate::display_text(tl!("Open a file with WordCraft's own browser when the system file dialog doesn't appear.")).as_ref())
         .clicked()
     {
         let _ = app.run("ui.fileBrowser", json!({}));

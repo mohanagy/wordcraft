@@ -112,7 +112,20 @@ pub fn sample_document() -> Document {
     add(
         &mut h,
         "Visit the community board",
-        CharProps { style: Some("Hyperlink".into()), link: Some("https://getartcraft.com/".into()), ..Default::default() },
+        CharProps {
+            style: Some("Hyperlink".into()),
+            link: {
+                #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+                {
+                    Some("https://getartcraft.com/".into())
+                }
+                #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+                {
+                    None
+                }
+            },
+            ..Default::default()
+        },
     );
     add(&mut h, " for events.", CharProps::default());
     b.push(Block::Para(h));

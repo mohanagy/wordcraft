@@ -1,0 +1,38 @@
+{
+  "checkedAt": "2026-11-07T00:47:06.440410+00:00",
+  "environment": "Local same-origin iframe in the in-app browser, ?host=parent; generic fixtures only",
+  "protocol": 1,
+  "checks": {
+    "ready": true,
+    "branding": true,
+    "rename": true,
+    "cleanRequest": true,
+    "dirtyRequest": true,
+    "ackSuccess": true,
+    "ackFailure": true,
+    "timeout": true,
+    "blankClean": true,
+    "saveAs": true
+  },
+  "manuallyObserved": {
+    "neutralStartup": true,
+    "genericSampleVisible": true,
+    "brandingAndRenameInBrowserTitle": true,
+    "dismissibleFailureNotice": true,
+    "visibleThirtySecondTimeoutNotice": true,
+    "invalidBrandingAndBooleanIgnored": true,
+    "themeAndArabicLive": true,
+    "chromeHideAndRestore": true,
+    "titlebarHiddenKeyboard": {
+      "undo": true,
+      "redo": true,
+      "save": true,
+      "find": true
+    }
+  },
+  "fullWasm": {
+    "file": "wordcraft-web-7dead47329e1eea1_bg.wasm",
+    "sha256": "f5d7615f475e63d0cb133b766edc55a75d75061912964ceab4f9ed1a3c93c56c"
+  },
+  "scope": "Bridge and interface smoke checks, including real edits and valid file signatures; not exhaustive document-fidelity or cross-browser acceptance. Lite was built and measured, not subjected to this complete browser run."
+}

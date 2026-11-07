@@ -66,7 +66,7 @@ impl Bridge {
     /// Hand saved and exported files to the parent instead of downloading them, report unsaved
     /// changes to it, and hear the files it sends.
     pub fn connect(&self, services: &mut Services, inbox: Inbox, ctx: egui::Context) {
-        self.listen(inbox, ctx);
+        self.listen(inbox, ctx.clone());
         let bridge = self.clone();
         services.host_save = Some(Box::new(move |name: &str, bytes: &[u8], save_as: bool| bridge.post_save(name, bytes, save_as)));
         // Anything else that would download goes to the parent too.
@@ -77,6 +77,10 @@ impl Bridge {
         let bridge = self.clone();
         let reported: Rc<Cell<Option<bool>>> = Rc::default();
         services.on_dirty = Some(Box::new(move |dirty: bool| {
+            #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+            if ctx.data_mut(|d| d.remove_temp::<bool>(egui::Id::unique("host-open-dirty-reset"))).unwrap_or(false) {
+                reported.set(None);
+            }
             if reported.get() != Some(dirty) && bridge.send(&[("type", "wordcraft:dirty".into()), ("dirty", dirty.into())]) {
                 reported.set(Some(dirty));
             }
@@ -92,7 +96,12 @@ impl Bridge {
     }
 
     pub fn post_ready(&self) {
-        self.send(&[("type", "wordcraft:ready".into()), ("version", env!("CARGO_PKG_VERSION").into())]);
+        self.send(&[
+            ("type", "wordcraft:ready".into()),
+            ("version", env!("CARGO_PKG_VERSION").into()),
+            #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+            ("protocol", 1.into()),
+        ]);
     }
 
     /// The app couldn't start (no WebGPU or WebGL2, for example): let the parent say so.
@@ -117,6 +126,10 @@ impl Bridge {
 
     /// Hear `wordcraft:open` from the parent and queue the file like a dropped one.
     fn listen(&self, inbox: Inbox, ctx: egui::Context) {
+        #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+        let _ = &inbox;
+        #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+        let bridge = self.clone();
         let parent = self.parent.clone();
         let origin = self.origin.clone();
         let on_message = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |event: web_sys::MessageEvent| {
@@ -124,11 +137,47 @@ impl Bridge {
                 return;
             }
             let data = event.data();
+            #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+            if let Some(kind) = string(&data, "type")
+                .and_then(|s| s.strip_prefix("wordcraft:").map(str::to_owned))
+                .filter(|s| matches!(s.as_str(), "rename" | "requestSave" | "saved"))
+            {
+                let input = js_sys::JSON::stringify(&data)
+                    .ok()
+                    .and_then(|v| v.as_string())
+                    .filter(|s| s.len() <= 65536)
+                    .and_then(|s| serde_json::from_str(&s).ok());
+                if let Some(input) = input {
+                    wordcraft_ui_egui::host_state::enqueue(&ctx, &kind, &input);
+                }
+                return;
+            }
+
+            #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+            if string(&data, "type").as_deref() == Some("wordcraft:configure") {
+                let input = js_sys::JSON::stringify(&data)
+                    .ok()
+                    .and_then(|s| s.as_string())
+                    .filter(|s| s.len() <= 65536)
+                    .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+                    .unwrap_or(serde_json::Value::Null);
+                let reply = wordcraft_ui_egui::embedded::configure(&ctx, &input);
+                let applied = js_sys::JSON::parse(&reply["applied"].to_string()).unwrap_or(JsValue::NULL);
+                let ignored = js_sys::JSON::parse(&reply["ignored"].to_string()).unwrap_or(JsValue::NULL);
+                bridge.send(&[("type", "wordcraft:configured".into()), ("applied", applied), ("ignored", ignored)]);
+                return;
+            }
+
             if string(&data, "type").as_deref() != Some("wordcraft:open") {
                 return;
             }
             let name = string(&data, "name").filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "Document.docx".to_string());
             let Some(bytes) = bytes(&data) else { return };
+            #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+            {
+                wordcraft_ui_egui::host_state::enqueue_open(&ctx, name, bytes);
+            }
+            #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
             inbox.lock().unwrap_or_else(|e| e.into_inner()).push((name, bytes));
             ctx.request_repaint();
         });

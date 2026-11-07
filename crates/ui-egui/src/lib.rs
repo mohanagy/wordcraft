@@ -38,6 +38,8 @@ pub mod crop;
 pub mod desktop_theme;
 pub mod dialogs;
 pub mod documents;
+#[cfg(feature = "embedded")]
+pub mod embedded;
 pub mod equation_tab;
 /// The built-in file browser, for desktops without a system file dialog (#576).
 #[cfg(not(target_arch = "wasm32"))]
@@ -46,6 +48,8 @@ pub mod file_dialogs;
 pub mod format_shape;
 pub mod frame;
 pub mod guides;
+#[cfg(feature = "embedded")]
+pub mod host_state;
 pub mod i18n;
 pub mod ibeam;
 pub mod icons;
@@ -203,6 +207,7 @@ pub struct UiState {
     /// Headings whose sub-headings the Navigation pane hides (#1997); per session, not saved.
     #[serde(skip)]
     pub nav_collapsed: std::collections::HashSet<wordcraft_doc::Path>,
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
     pub show_discord: bool,
     /// User name (File › Options) for comments and tracked changes. `None` (no saved name) keeps
     /// the default; a saved empty name stays empty (#4368).
@@ -327,6 +332,7 @@ impl Default for UiState {
             pane_places: Default::default(),
             pane_order: Vec::new(),
             nav_collapsed: Default::default(),
+            #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
             show_discord: true,
             author: None,
             window: None,
@@ -666,3 +672,15 @@ pub(crate) fn rust_sources(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
 
 #[cfg(test)]
 mod tests;
+
+/// App-owned UI text only; document content and package attribution are never rewritten.
+pub fn display_text(text: &str) -> std::borrow::Cow<'_, str> {
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    {
+        std::borrow::Cow::Owned(embedded::brand_text(text))
+    }
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+    {
+        std::borrow::Cow::Borrowed(text)
+    }
+}

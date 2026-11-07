@@ -1,0 +1,767 @@
+{
+  "app": "wordcraft",
+  "variant": "web",
+  "file": "wordcraft-web-7dead47329e1eea1_bg.wasm",
+  "bytes": 56750010,
+  "sha256": "f5d7615f475e63d0cb133b766edc55a75d75061912964ceab4f9ed1a3c93c56c",
+  "categories": {
+    "code": 36506500,
+    "fonts": 8221529,
+    "dictionaries": 3293106,
+    "locales": 5339450,
+    "other": 3389425
+  },
+  "matches": [
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/Inter-Medium.ttf",
+      "sourceBytes": 417300,
+      "storedBytes": 773106,
+      "sha256": "97ad806f526e41546d46365bb3a393145f75b7b1568913db74549ad8b8dba872"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/SourceSerif4-It.ttf",
+      "sourceBytes": 187808,
+      "storedBytes": 163382,
+      "sha256": "9d2950a8f1da66e21502c35d646a1d2148e79f9ea43fd2158cf02f5232e7f430"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/SourceSerif4-Bold.ttf",
+      "sourceBytes": 271568,
+      "storedBytes": 235322,
+      "sha256": "7cf4f4e1ad74f45058d5bc61716b82560442fbdcd9d3654d2dea96bf6c683d86"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/JetBrainsMono-Regular.ttf",
+      "sourceBytes": 270224,
+      "storedBytes": 539886,
+      "sha256": "e6fd0d7e91550b3ed2b735d4312474362c4716edc4fc0577a0f61ed782d5aed1"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/SourceSerif4-Semibold.ttf",
+      "sourceBytes": 272088,
+      "storedBytes": 235821,
+      "sha256": "36db62940cb5728b12b1802476dc7fcf4c6c519a7bdd476ba23a4e555fc4655f"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/SourceSans3-Regular.ttf",
+      "sourceBytes": 431196,
+      "storedBytes": 800230,
+      "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/SourceSans3-It.ttf",
+      "sourceBytes": 315812,
+      "storedBytes": 304004,
+      "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/SourceSans3-Bold.ttf",
+      "sourceBytes": 428176,
+      "storedBytes": 397597,
+      "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/SourceSerif4-BoldIt.ttf",
+      "sourceBytes": 191832,
+      "storedBytes": 168772,
+      "sha256": "7b215b37f8873f5579f3f8d2ded3ca7c588e2f435cd996605ebfc5befe2cd5eb"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/Inter-Regular.ttf",
+      "sourceBytes": 411640,
+      "storedBytes": 764430,
+      "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/SourceSans3-Semibold.ttf",
+      "sourceBytes": 425904,
+      "storedBytes": 394859,
+      "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/Inter-SemiBold.ttf",
+      "sourceBytes": 419744,
+      "storedBytes": 777998,
+      "sha256": "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/assets/fonts/SourceSerif4-Regular.ttf",
+      "sourceBytes": 261868,
+      "storedBytes": 223505,
+      "sha256": "e5a4ee6a3d87bb9024796be390c6771e2a0eb1883dae25effaf57ca01668e24b"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/fonts/fonts/noto-sans-georgian/NotoSansGeorgian.ttf",
+      "sourceBytes": 231988,
+      "storedBytes": 227962,
+      "sha256": "dc591156f36842d38996c4a7a17fee9bb58e45da3e2cac7a31b7d33de700adb9"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/fonts/fonts/noto-sans-arabic/NotoSansArabic.ttf",
+      "sourceBytes": 844676,
+      "storedBytes": 837606,
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/.cargo/git/checkouts/egui-057e9a0485eda407/6d518fc/crates/epaint_default_fonts/fonts/Hack-Regular.ttf",
+      "sourceBytes": 309408,
+      "storedBytes": 309198,
+      "sha256": "15f55cc0c85a2988d2b4b3a8cdb5d77fdfbaf319e1bb5309d725db9818fb7125"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/.cargo/git/checkouts/egui-057e9a0485eda407/6d518fc/crates/epaint_default_fonts/fonts/emoji-icon-font.ttf",
+      "sourceBytes": 324132,
+      "storedBytes": 323452,
+      "sha256": "f426bec371f484646d002717e2c555a95cd5145e635d83a48bbef83f3abf18ca"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/.cargo/git/checkouts/egui-057e9a0485eda407/6d518fc/crates/epaint_default_fonts/fonts/egui-icons.ttf",
+      "sourceBytes": 3484,
+      "storedBytes": 3363,
+      "sha256": "122806555c73df7cef55aa1d945289ae27fbc4dbbd31abbb4204ee0cda829cc8"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/.cargo/git/checkouts/egui-057e9a0485eda407/6d518fc/crates/epaint_default_fonts/fonts/NotoEmoji-Regular.ttf",
+      "sourceBytes": 418804,
+      "storedBytes": 418571,
+      "sha256": "415dc6290378574135b64c808dc640c1df7531973290c4970c51fdeb849cb0c5"
+    },
+    {
+      "category": "fonts",
+      "source": "/Users/mohammednaji/.cargo/git/checkouts/egui-057e9a0485eda407/6d518fc/crates/epaint_default_fonts/fonts/Ubuntu-Light.ttf",
+      "sourceBytes": 361676,
+      "storedBytes": 322465,
+      "sha256": "80307b8da7649aa4ee4d484b232140e3ce1ec0ca093073d3c53c8f5a5ced7a70"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/pl/hyphenation.pat",
+      "sourceBytes": 34118,
+      "storedBytes": 34118,
+      "sha256": "83ddbbd21bc06a44bc4f4a4c49c38782e809cff5f026b764c044daa29e818843"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/it/hyphenation.pat",
+      "sourceBytes": 5011,
+      "storedBytes": 5011,
+      "sha256": "6ce56ed6ed2ca7c0688838e366e6595e0429f984f4fc6e96ec045cebb1e76a47"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-au/spelling.dic",
+      "sourceBytes": 510897,
+      "storedBytes": 510897,
+      "sha256": "2252ef7866813727361b62017fede34da7888e7ab278163055cb931bcb368189"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-au/spelling.aff",
+      "sourceBytes": 3240,
+      "storedBytes": 3240,
+      "sha256": "ac336f168b018b45aa15ce510184632980dbc80841b599713f46be456e70dc6f"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/ru/ru-extra.txt",
+      "sourceBytes": 7498,
+      "storedBytes": 7498,
+      "sha256": "12ca009a9b4d4b62a0f6d561f0a17d9b5aab2d6794c77d42cdf139a9831e9505"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-gb/spelling.dic",
+      "sourceBytes": 508689,
+      "storedBytes": 508689,
+      "sha256": "4fdb00d235ac2f0634f455f757ba15036261f1557e1b693ac264ee42dbd7c7eb"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-gb/spelling.aff",
+      "sourceBytes": 3244,
+      "storedBytes": 3244,
+      "sha256": "e5478627cc7413a2874134b518c9a3dc667a8886414c72ed47eea65185bd3a88"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/pt/hyphenation.pat",
+      "sourceBytes": 5487,
+      "storedBytes": 5487,
+      "sha256": "c110a39e501db372d1d755e1c64464321a2efa7d8e9617f66001000389b941f2"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-ca/spelling.dic",
+      "sourceBytes": 508393,
+      "storedBytes": 508393,
+      "sha256": "0f0c1251da839f68a894fc26e5cb20e689932e19c27ae7067f35d21362c910a6"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-ca/spelling.aff",
+      "sourceBytes": 3240,
+      "storedBytes": 3240,
+      "sha256": "aea72d514c3cddf174c4a5370472ea71ad996ff85e275e98bc70b6e173e2f8ec"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/de/hyphenation.pat",
+      "sourceBytes": 274609,
+      "storedBytes": 274609,
+      "sha256": "374ad1ce3263f8a2791ec070ef9b516c532dae64456f3fb656e617e8ae53a9d3"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-us/en-variants.txt",
+      "sourceBytes": 7886,
+      "storedBytes": 7886,
+      "sha256": "a46f345893d19b35268e51f9d17bb1b67417aaa5767cae4517771af3b50374b2"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-us/en-us.dic",
+      "sourceBytes": 432909,
+      "storedBytes": 432909,
+      "sha256": "66c44b8946486f2288e2de59d28b07d6e48272ec416a197acddc9e941fb5064d"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-us/en-extra.txt",
+      "sourceBytes": 2562,
+      "storedBytes": 2562,
+      "sha256": "33805dd7fce89e5f07f53b9ad969165251ead0058a339910e9009bfbc86ddd57"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-us/spelling.dic",
+      "sourceBytes": 508614,
+      "storedBytes": 508614,
+      "sha256": "ab012ae86ce4b46b60db5b150869288de9c4a87bc747911764e582125b1b961e"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-us/spelling.aff",
+      "sourceBytes": 3240,
+      "storedBytes": 3240,
+      "sha256": "526e1dc32d1c0e8806dd72809c017b5546f2104b08b9424a4c47311aca526cca"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/Desktop/projects/craft-build-inputs/wordcraft-embedded-i18n/language-data/en-us/hyphenation.pat",
+      "sourceBytes": 129481,
+      "storedBytes": 129481,
+      "sha256": "0ad447633731c6c9faaf02ac1b327934eaac8aab23f658624d6c67ffe44b88b8"
+    },
+    {
+      "category": "dictionaries",
+      "source": "/Users/mohammednaji/.cargo/git/checkouts/craft-libs-d830b991a08c6c3d/01315d9/crates/proof/data/en-words.dic",
+      "sourceBytes": 343988,
+      "storedBytes": 343988,
+      "sha256": "c3c68df42fc999b41f67f44a25f4c68afbd81178ddb9d11048c45112c99f4ea6"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-sr-latn-common.tsv",
+      "sourceBytes": 26506,
+      "storedBytes": 26506,
+      "sha256": "bfc6a9ba7c0748624a6145d97b814f001fea250f7402fc76c0893c4109933106"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-hu-common.tsv",
+      "sourceBytes": 31506,
+      "storedBytes": 31506,
+      "sha256": "515467ed39c70926c0b151bdb71e9a2bcde1aa87ef5c038b368572087fdd4914"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-sr-latn-wordcraft.tsv",
+      "sourceBytes": 100263,
+      "storedBytes": 100263,
+      "sha256": "15b6cd6ec69edcbab4001e0c1dc9cc00470f93c4ac30540ce2d8471c11e5af66"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-tr-common.tsv",
+      "sourceBytes": 28539,
+      "storedBytes": 28539,
+      "sha256": "cf751f8c83481ca02f26f5c39a232abe00ed30e9edf2699ee26b77c627b16dc5"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-hr-wordcraft.tsv",
+      "sourceBytes": 118180,
+      "storedBytes": 118180,
+      "sha256": "07fcbcf9295124915285e155d5b9b85c8987bb9c8403defa7b60e55330a77ea2"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-cs-common.tsv",
+      "sourceBytes": 30311,
+      "storedBytes": 30311,
+      "sha256": "1a69bf4b6dc2965a0c896ee1cac8e56606a928097059afa928eb83e224cbc618"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-it-common.tsv",
+      "sourceBytes": 30190,
+      "storedBytes": 30190,
+      "sha256": "e2498b0783cc09cf30fddb83329f6a06e4c57a91e88c76c10f6b8980ca6225d7"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-id-wordcraft.tsv",
+      "sourceBytes": 105425,
+      "storedBytes": 105425,
+      "sha256": "a273a762b238eee09ee8854f20592b33ca0f0d4ccac3fb37ce68446a6d8412b0"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-pl-wordcraft.tsv",
+      "sourceBytes": 126727,
+      "storedBytes": 126727,
+      "sha256": "eaf3e7fce0e729fef3beb37fe92fbdf4e420ec2b24d3987fca44d5d2a7827954"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-bn-wordcraft.tsv",
+      "sourceBytes": 75837,
+      "storedBytes": 75837,
+      "sha256": "45ad230c19c67f9b46393b15c4965516a1807d8c1bc6dff245947dd3c00d9285"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-fr-wordcraft.tsv",
+      "sourceBytes": 129564,
+      "storedBytes": 129564,
+      "sha256": "b4e91ba2cf0358190e000a62a755bf9cf76b6963c81417caf3e8e018d12fd800"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-hu-wordcraft.tsv",
+      "sourceBytes": 125834,
+      "storedBytes": 125834,
+      "sha256": "8e110fe311ddaa8a4cf5fe80a56bd06e4a124b6bbd7f1045f00f77f8cf2c6a37"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-ar-wordcraft.tsv",
+      "sourceBytes": 157643,
+      "storedBytes": 157643,
+      "sha256": "e4f6aeca91bea748810d81904b4f09e519f06df896094e12b5ebd80315517513"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-et-common.tsv",
+      "sourceBytes": 9540,
+      "storedBytes": 9540,
+      "sha256": "810500d3a5abaef16aa729258e68ead59034c61d837441f3e3173651151f1c77"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-nl-common.tsv",
+      "sourceBytes": 26469,
+      "storedBytes": 26469,
+      "sha256": "16ef385a3caee7b4ea3b785320425ccd5d1a44138219786f042dea557712a5f1"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-da-common.tsv",
+      "sourceBytes": 20487,
+      "storedBytes": 20487,
+      "sha256": "80f08cd056302264282642c4b5e076dd1c2d50e388789b3bff41f184779c755b"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-es-common.tsv",
+      "sourceBytes": 30808,
+      "storedBytes": 30808,
+      "sha256": "50a6b7b5240548c37e1f418726b1ecb2d1a15b7df58e969fc39defc2d39b2697"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-sk-wordcraft.tsv",
+      "sourceBytes": 130018,
+      "storedBytes": 130018,
+      "sha256": "fa90a6f4c06bca40ff3a9f515198b4a4518dea8b7f42ea83556f75f7b76e5cd1"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-bn-common.tsv",
+      "sourceBytes": 47133,
+      "storedBytes": 47133,
+      "sha256": "d02b5b443e8a5b58c07b3e50317bb8af5270d7f8ae3ff447d00dfec8eadd1fe2"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-ro-wordcraft.tsv",
+      "sourceBytes": 132508,
+      "storedBytes": 132508,
+      "sha256": "45a802b7c403da069095ae1bc5ad1b1c5b96a0411fcda958226ed2b956804989"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-sv-common.tsv",
+      "sourceBytes": 24640,
+      "storedBytes": 24640,
+      "sha256": "14a29ca9573f873dec6337c9795c9ac9edebf2b20293984472704c403a04f465"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-ar-common.tsv",
+      "sourceBytes": 13420,
+      "storedBytes": 13420,
+      "sha256": "448aeb0f37d58aad0681b8d4a0fd53bec564b1062e64c724ff318bf889c89e8c"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-sl-wordcraft.tsv",
+      "sourceBytes": 122845,
+      "storedBytes": 122845,
+      "sha256": "4672cb93bdc86c2118d7952b27958a4a741669ba4e7c90d843ff4dee9f6b4558"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-hr-common.tsv",
+      "sourceBytes": 9994,
+      "storedBytes": 9994,
+      "sha256": "e164a4e28c9ffc8396da70dcb22543f54cffee752f8914a67d373f6825737770"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-fa-common.tsv",
+      "sourceBytes": 36624,
+      "storedBytes": 36624,
+      "sha256": "0b4f052348ffaa234a618c6ce33fbcd34fa2fbaf306c47194a8ad99827c4f9b2"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-es-wordcraft.tsv",
+      "sourceBytes": 120982,
+      "storedBytes": 120982,
+      "sha256": "56c79fb723c4519a133ba6eb40327ad35c9ffe37ec79e00fba73306eb353f8bb"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-pl-common.tsv",
+      "sourceBytes": 30285,
+      "storedBytes": 30285,
+      "sha256": "a270aa755a63c6969f38ae4940ed61b0e8dd3e315eb4a9c6b6df92426692d6a6"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-pt-br-wordcraft.tsv",
+      "sourceBytes": 107324,
+      "storedBytes": 107324,
+      "sha256": "45bada47a53de32968ea8de7d7ffe286597dfc55df192466c152a46bf3b6fadb"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-da-wordcraft.tsv",
+      "sourceBytes": 114925,
+      "storedBytes": 114925,
+      "sha256": "4210b6bdf5920e8a4e89b7be1944f855205a798e825d50df919fb8f49794336a"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-de-wordcraft.tsv",
+      "sourceBytes": 109302,
+      "storedBytes": 109302,
+      "sha256": "e34e08ab07e81562ffb83587ce2b4770ac1a7c92619c685a1d9bca975ab15e83"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-bs-wordcraft.tsv",
+      "sourceBytes": 122621,
+      "storedBytes": 122621,
+      "sha256": "85104fb0351f5fb51256f6585f33c523604dbad8f44f8bc733e9681b6f32d263"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-fr-common.tsv",
+      "sourceBytes": 31501,
+      "storedBytes": 31501,
+      "sha256": "2d7fb225695758267ff56ba02e8819384e591c87cb726452487e9d5efee0dcde"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-cs-wordcraft.tsv",
+      "sourceBytes": 124879,
+      "storedBytes": 124879,
+      "sha256": "7bba7ddda736c6a3984bcc8834c21ab27cadeb2181c271ab9a64ae9da7d8e003"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-ro-common.tsv",
+      "sourceBytes": 1006,
+      "storedBytes": 1006,
+      "sha256": "288b673646b52c00e77093b964caa4f042795be220eb552a432bdd237745e26f"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-nl-wordcraft.tsv",
+      "sourceBytes": 118845,
+      "storedBytes": 118845,
+      "sha256": "9ca9cae704c88bf4f932e3f32240178ef192cc2bf486c4616ecd8f755653c8f6"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-et-wordcraft.tsv",
+      "sourceBytes": 99195,
+      "storedBytes": 99195,
+      "sha256": "34f748d3bf8113d8c03cc4679a33007ec52a2a179a7af5d0b0dc85856f46abbb"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-bs-common.tsv",
+      "sourceBytes": 29894,
+      "storedBytes": 29894,
+      "sha256": "1b806348222c1039a864140383266a54fcdd22e25bd454eff49faf4cc5ab1611"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-nb-common.tsv",
+      "sourceBytes": 29118,
+      "storedBytes": 29118,
+      "sha256": "6ca9706d681ba8c8fd66b51bae14a2869b34bc848840449fb96c1bfd1ef5a6b9"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-he-wordcraft.tsv",
+      "sourceBytes": 139655,
+      "storedBytes": 139655,
+      "sha256": "9be9ce4fa76ee3ae9909962fabbec27716eca0cdf75df31ac123cb4599b2935a"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-pt-br-common.tsv",
+      "sourceBytes": 30633,
+      "storedBytes": 30633,
+      "sha256": "f83e4adcd1ca4804849b8b0aaddab5df9b74b55df402b07b3d2f4d36b1609a35"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-de-common.tsv",
+      "sourceBytes": 29133,
+      "storedBytes": 29133,
+      "sha256": "5e04339eabee914d8cbcaa01da3db23ea44f747fbc0bfc6285fe478fa476e642"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-nb-wordcraft.tsv",
+      "sourceBytes": 117438,
+      "storedBytes": 117438,
+      "sha256": "8947bef22b093023c934f98c4c53c1b1df2f6f5b9a0f2cae709a5785f3730942"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-it-wordcraft.tsv",
+      "sourceBytes": 128399,
+      "storedBytes": 128399,
+      "sha256": "2ac7cf4c6b5066256d31fbae71b6f8c547f9f803b9d86d9351fc34f4c744bff7"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-fa-wordcraft.tsv",
+      "sourceBytes": 142326,
+      "storedBytes": 142326,
+      "sha256": "a53e9513b076db62b1a08f3ae948dbfa5a47fe8cdedeec1df0e6e5a31f7813c9"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-sv-wordcraft.tsv",
+      "sourceBytes": 123564,
+      "storedBytes": 123564,
+      "sha256": "2836619a57d22f9a9a44a2a5df59274ec023a3adc7759409bf78bbba6d3892c0"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-id-common.tsv",
+      "sourceBytes": 25967,
+      "storedBytes": 25967,
+      "sha256": "6416114349673803a9cb50955333bdd441ee40e92d257cc228f7a6eece2a545e"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-vi-wordcraft.tsv",
+      "sourceBytes": 132505,
+      "storedBytes": 132505,
+      "sha256": "2fdeac559562caa17442c24bcec42c411b1b98d5bdd9a9df0122d625bc1df36c"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-tr-wordcraft.tsv",
+      "sourceBytes": 118526,
+      "storedBytes": 118526,
+      "sha256": "87bc921713090f4a4cc0ccc0bdaba343b1cc8172f918c04a932a28aa6f6a4a54"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-vi-common.tsv",
+      "sourceBytes": 31755,
+      "storedBytes": 31755,
+      "sha256": "484d9a406aaf6a21fadeb2bc1db08fde55d6ad853b6e4889071b37a177abfa87"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-he-common.tsv",
+      "sourceBytes": 23035,
+      "storedBytes": 23035,
+      "sha256": "40eed2121b3e1ce36fd71e60bb5052b913306eba221fabf51dbb529aa0f266f0"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-9ae2b4d2f89fe434/out/embedded-sl-common.tsv",
+      "sourceBytes": 8478,
+      "storedBytes": 8478,
+      "sha256": "7d4bac6037345a2eb10f2ee5288d108278ac5e8d030c9aa40077ec5a054e8322"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-zh-hans-wordcraft.tsv",
+      "sourceBytes": 94990,
+      "storedBytes": 94990,
+      "sha256": "43b3fccda5af4b74a611518b9a6602e275e84481404d05998866f791f0cfdcde"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-ka-common.tsv",
+      "sourceBytes": 968,
+      "storedBytes": 968,
+      "sha256": "cc72ce8c3fb7643f0cb2b71fa3cbccb79dbb43a0adf5c2e84a254d2cef52fa61"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-zh-hant-common.tsv",
+      "sourceBytes": 26147,
+      "storedBytes": 26147,
+      "sha256": "50bf8f73acaeb33f2f4d69cf253e52022807bb90f408262cce10706d21c5931c"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-ru-common.tsv",
+      "sourceBytes": 43471,
+      "storedBytes": 43471,
+      "sha256": "76736533ae2595e22bba8addb62e6a2866534c27004125291de7eac9bcbcc665"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-zh-hant-wordcraft.tsv",
+      "sourceBytes": 96355,
+      "storedBytes": 96355,
+      "sha256": "9f3fe41c662bf0b080ef17fdb5632fbe7bfdd07aba5b57c52c93fad57c4ff1ea"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-zh-hans-common.tsv",
+      "sourceBytes": 27299,
+      "storedBytes": 27299,
+      "sha256": "29529751e494e877c4d9d26cabd822efcf7df8272c64265fdd6d638ce3b3cf3c"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-bg-wordcraft.tsv",
+      "sourceBytes": 173219,
+      "storedBytes": 173219,
+      "sha256": "3ff70b607225240cec47424fb86f18cfd89af872092b32b05aa5487b6340d98d"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-uk-wordcraft.tsv",
+      "sourceBytes": 146143,
+      "storedBytes": 146143,
+      "sha256": "c22afb0750b5c374ba87183ad611fbdaca51231854e4b4a30a0ca401811bac4d"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-ka-wordcraft.tsv",
+      "sourceBytes": 245500,
+      "storedBytes": 245500,
+      "sha256": "20727334c2826c035bed98a7eb82103dc43f0fdf8be3763b58becb0cce496fa7"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-ja-common.tsv",
+      "sourceBytes": 32981,
+      "storedBytes": 32981,
+      "sha256": "653608df29dfaed9c53a15b2e87c7724deffeea5f8157c964b5b349cff5ade5c"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-ja-wordcraft.tsv",
+      "sourceBytes": 118008,
+      "storedBytes": 118008,
+      "sha256": "92f574e3dde7679393123b04db60aa57b839a0b3399098cc6f0a58056cd8671b"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-uk-common.tsv",
+      "sourceBytes": 42535,
+      "storedBytes": 42535,
+      "sha256": "573380ebd001624aa69edee04c043e333b816f2fb583b2fc93f527372ba60055"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-bg-common.tsv",
+      "sourceBytes": 39140,
+      "storedBytes": 39140,
+      "sha256": "ec290336d9b7603e6efa1fe317ea435d39ebe24210c55a46394ae36ca904b4f9"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-sr-wordcraft.tsv",
+      "sourceBytes": 136569,
+      "storedBytes": 136569,
+      "sha256": "dec0b21eac1264fd1cd72d87d5c22114adf0a9c13c04ca3eb9acbca42569b5c1"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-ko-common.tsv",
+      "sourceBytes": 29107,
+      "storedBytes": 29107,
+      "sha256": "19e5f04752752a10b0423d7d04a770a2eb357b7e28d3576c7e8e037cf29b7d39"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-ru-wordcraft.tsv",
+      "sourceBytes": 169088,
+      "storedBytes": 169088,
+      "sha256": "f7cab2bc1a5068ba4bc49a8a051f203c71041b8bf962801e7c974ea09d1dc145"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-sr-common.tsv",
+      "sourceBytes": 12766,
+      "storedBytes": 12766,
+      "sha256": "5004c7405ecde9b6b47573c872bb6da5d289c73732a281b0941cf3c73a7fc8cb"
+    },
+    {
+      "category": "locales",
+      "source": "/Users/mohammednaji/Desktop/projects/wordcraft/target/wasm32-unknown-unknown/release/build/wordcraft-ui-egui-17c706ae62f586b4/out/embedded-ko-wordcraft.tsv",
+      "sourceBytes": 122862,
+      "storedBytes": 122862,
+      "sha256": "56db7c44bb0632078aa2ac51c90736e1fcf158520bcbd5f7342cfe60fcb07bb1"
+    }
+  ],
+  "method": "Code is the complete WASM code section. Resources are exact source-byte matches against reconstructed active linear-memory data, counted only where bytes are stored in the WASM (wasm-opt omits zero runs). Identical resources are deduplicated. Other is all remaining bytes, including section framing, runtime/static tables, compressed or transformed resources and any unmatched data. Categories are byte accounting, not independent removable or compressed download sizes.",
+  "passiveSegments": 0
+}

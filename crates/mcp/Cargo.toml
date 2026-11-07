@@ -15,3 +15,6 @@ wordcraft-render = { workspace = true }
 wordcraft-control-key = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
+
+[features]
+embedded = []

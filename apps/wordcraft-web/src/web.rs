@@ -86,6 +86,10 @@ pub fn start() {
                         let doc = app.session.blank_document();
                         app.session.set_document(doc);
                     }
+                    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+                    if app.session.author == "WordCraft User" {
+                        app.session.author = "Guest".into();
+                    }
                     let mut prefs = crate::prefs::PrefsSync::new(stored);
                     // No document to show: start on File › Home, as the desktop app does (#766).
                     if !sample {
@@ -156,6 +160,12 @@ impl eframe::App for WebShell {
             self.app.status(msg);
         }
         self.app.logic(ctx);
+        #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+        if let Some(title) = ctx.data(|d| d.get_temp::<String>(egui::Id::unique("embedded-page-title"))) {
+            if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
+                doc.set_title(&title);
+            }
+        }
         // Store changed preferences straight away: a reload or closed tab runs no exit code (#2132).
         if let Some(json) = self.prefs.changed(&self.app) {
             match local_storage() {

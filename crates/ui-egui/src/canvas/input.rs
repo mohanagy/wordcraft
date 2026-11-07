@@ -334,7 +334,7 @@ fn handle_primary_press(
             if app.run("edit.goto", json!({"bookmark": name})).is_ok() {
                 let _ = app.run("select.collapse", json!({}));
             }
-        } else if is_followable_link(&link) {
+        } else if !cfg!(all(feature = "embedded", target_arch = "wasm32")) && is_followable_link(&link) {
             app.canvas.open_url = Some(link);
         } else {
             app.status(tl!("Only web (http, https) and email (mailto) links can be followed"));

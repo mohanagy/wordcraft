@@ -435,7 +435,15 @@ impl Tokens {
         }
     }
     pub fn get(ctx: &egui::Context) -> Tokens {
-        if ctx.global_style().visuals.dark_mode { Tokens::dark() } else { Tokens::light() }
+        let t = if ctx.global_style().visuals.dark_mode { Tokens::dark() } else { Tokens::light() };
+        #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+        {
+            return crate::embedded::tokens(ctx, t);
+        }
+        #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+        {
+            t
+        }
     }
 }
 
@@ -820,8 +828,12 @@ fn tracked_job(text: &str, font: &FontId, tracking: f32, color: Color32) -> egui
 /// Setting a concrete theme for `System` would pin the native window too, and macOS then stops
 /// reporting appearance changes (#311).
 pub fn apply(ctx: &egui::Context, appearance: Appearance) {
-    ctx.set_visuals_of(egui::Theme::Light, visuals(&Tokens::light()));
-    ctx.set_visuals_of(egui::Theme::Dark, visuals(&Tokens::dark()));
+    let light = Tokens::light();
+    let dark = Tokens::dark();
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    let (light, dark) = (crate::embedded::tokens(ctx, light), crate::embedded::tokens(ctx, dark));
+    ctx.set_visuals_of(egui::Theme::Light, visuals(&light));
+    ctx.set_visuals_of(egui::Theme::Dark, visuals(&dark));
     ctx.all_styles_mut(|s| {
         s.spacing.item_spacing = egui::vec2(6.0, 4.0);
         s.spacing.button_padding = egui::vec2(8.0, 3.0);

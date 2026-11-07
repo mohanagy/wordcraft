@@ -15,9 +15,9 @@ pub(crate) fn dictionary_problem(lang: &str, unreadable: &Option<(std::path::Pat
             &[("language", lang), ("file", &crate::i18n::isolate_path(&file.to_string_lossy())), ("reason", reason)],
         )),
         (None, Some(name)) => Some(crate::i18n::fmt(
-            tl!(
+            crate::display_text(tl!(
                 "No spelling dictionary for {language} is installed, so it isn't checked. WordCraft looks for the Hunspell dictionary {name} in the WORDCRAFT_DICTIONARIES folder and in the usual system locations."
-            ),
+            )).as_ref(),
             &[("language", lang), ("name", name)],
         )),
         (None, None) => None,
@@ -284,6 +284,10 @@ fn autosave_knob_x(rtl: bool, on: bool, r: Rect) -> f32 {
 /// Draws the title bar with window dragging, AutoSave, quick access, account, community and search
 /// controls, and the centred clickable document title.
 pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    if !crate::embedded::visible(ui.ctx(), "titlebar") {
+        return;
+    }
     let t = Tokens::get(ui.ctx());
     // macOS: shorter, so the system's traffic lights are centred in it; the tallest controls
     // shrink to keep a margin above and below them.
@@ -315,45 +319,47 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                     ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
                     // AutoSave switch: greyed out, with the reason as its tooltip, when AutoSave can't
                     // cover the document (#196, #176); clicking it then offers Save As where that helps.
-                    let block = app.autosave_block();
-                    let on = app.autosaves();
-                    let color = if block.is_some() { t.text_dim.gamma_multiply(0.6) } else { t.text_dim };
-                    // The text is part of the switch (#3370): clicking it toggles AutoSave, and chrome
-                    // text is not document text to select (double-clicking it copied "AutoSave").
-                    let text = ui.add(
-                        egui::Label::new(egui::RichText::new(tl!("AutoSave")).font(regular(11.5)).color(color))
-                            .selectable(false)
-                            .sense(Sense::click()),
-                    );
-                    let (r, resp) = ui.allocate_exact_size(vec2(30.0, 16.0), Sense::click());
-                    let (fill, stroke, knob_fill) = match (&block, on) {
-                        (Some(_), _) => (t.input.gamma_multiply(0.5), t.border.gamma_multiply(0.7), t.text_dim.gamma_multiply(0.45)),
-                        (None, true) => (t.accent, t.accent, t.on_accent),
-                        (None, false) => (t.input, t.border_strong, t.text_dim),
-                    };
-                    ui.painter().rect(r, 8.0, fill, Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
-                    let knob = autosave_knob_x(rtl, on, r);
-                    ui.painter().circle_filled(pos2(knob, r.center().y), 5.0, knob_fill);
-                    let tip = block
-                        .as_ref()
-                        .map_or_else(|| tl!("AutoSave saves every change to the file (needs a saved document)").to_string(), |b| b.reason());
-                    let text = text.on_hover_text(tip.as_str()).on_hover_cursor(egui::CursorIcon::PointingHand);
-                    let resp = resp.on_hover_text(tip.as_str()).on_hover_cursor(egui::CursorIcon::PointingHand);
-                    if text.clicked() || resp.clicked() {
-                        match block {
-                            None => {
-                                let _ = app.run("file.autosave", json!({}));
+                    if !cfg!(all(feature = "embedded", target_arch = "wasm32")) || embedded_autosave(ui.ctx()) {
+                        let block = app.autosave_block();
+                        let on = app.autosaves();
+                        let color = if block.is_some() { t.text_dim.gamma_multiply(0.6) } else { t.text_dim };
+                        // The text is part of the switch (#3370): clicking it toggles AutoSave, and chrome
+                        // text is not document text to select (double-clicking it copied "AutoSave").
+                        let text = ui.add(
+                            egui::Label::new(egui::RichText::new(tl!("AutoSave")).font(regular(11.5)).color(color))
+                                .selectable(false)
+                                .sense(Sense::click()),
+                        );
+                        let (r, resp) = ui.allocate_exact_size(vec2(30.0, 16.0), Sense::click());
+                        let (fill, stroke, knob_fill) = match (&block, on) {
+                            (Some(_), _) => (t.input.gamma_multiply(0.5), t.border.gamma_multiply(0.7), t.text_dim.gamma_multiply(0.45)),
+                            (None, true) => (t.accent, t.accent, t.on_accent),
+                            (None, false) => (t.input, t.border_strong, t.text_dim),
+                        };
+                        ui.painter().rect(r, 8.0, fill, Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
+                        let knob = autosave_knob_x(rtl, on, r);
+                        ui.painter().circle_filled(pos2(knob, r.center().y), 5.0, knob_fill);
+                        let tip = block
+                            .as_ref()
+                            .map_or_else(|| tl!("AutoSave saves every change to the file (needs a saved document)").to_string(), |b| b.reason());
+                        let text = text.on_hover_text(tip.as_str()).on_hover_cursor(egui::CursorIcon::PointingHand);
+                        let resp = resp.on_hover_text(tip.as_str()).on_hover_cursor(egui::CursorIcon::PointingHand);
+                        if text.clicked() || resp.clicked() {
+                            match block {
+                                None => {
+                                    let _ = app.run("file.autosave", json!({}));
+                                }
+                                // AutoSave comes on once Save As has saved (maybe on a later frame, #94).
+                                Some(b) if b.save_as_helps() => {
+                                    let _ = app.save_as(crate::file_dialogs::AfterSave::AutoSave);
+                                }
+                                Some(b) => app.status(b.reason()),
                             }
-                            // AutoSave comes on once Save As has saved (maybe on a later frame, #94).
-                            Some(b) if b.save_as_helps() => {
-                                let _ = app.save_as(crate::file_dialogs::AfterSave::AutoSave);
-                            }
-                            Some(b) => app.status(b.reason()),
                         }
+                        ui.add_space(8.0);
                     }
-                    ui.add_space(8.0);
                     // Hidden (#1945): neither the buttons nor the … menu; the title centres as before.
-                    if app.ui.quick_access_toolbar {
+                    if app.ui.quick_access_toolbar && embedded_quick_access(ui.ctx()) {
                         quick_access(ui, app);
                     }
                     qat_end = if rtl { ui.min_rect().min.x } else { ui.min_rect().max.x };
@@ -368,6 +374,7 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                             let _ = app.run("ui.backstage", json!({"value": true, "page": "options", "pane": "general"}));
                         }
                         ui.add_space(8.0);
+                        #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
                         if app.ui.show_discord {
                             let (r, resp) = ui.allocate_exact_size(vec2(84.0, 22.0), Sense::click());
                             ui.painter().rect_filled(r, 11.0, if resp.hovered() { t.accent_text } else { t.accent });
@@ -385,7 +392,7 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                                 medium(11.5),
                                 t.on_accent,
                             );
-                            if resp.on_hover_text(tl!("Join the ArtCraft community on Discord")).clicked() {
+                            if resp.on_hover_text(crate::display_text(tl!("Join the ArtCraft community on Discord")).as_ref()).clicked() {
                                 let _ = app.run("ui.discord", json!({}));
                             }
                             ui.add_space(8.0);
@@ -399,7 +406,7 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
             // Centred title.
             let title = if !app.has_document() {
                 // No document open (#1129): the app's name alone.
-                "WordCraft".to_string()
+                crate::display_text("WordCraft").into_owned()
             } else {
                 format!(
                     "{} — {}",
@@ -807,3 +814,27 @@ impl WordApp {
 
 #[cfg(test)]
 mod tests;
+
+fn embedded_autosave(ctx: &egui::Context) -> bool {
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    {
+        crate::embedded::visible(ctx, "autosave")
+    }
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+    {
+        let _ = ctx;
+        true
+    }
+}
+
+fn embedded_quick_access(ctx: &egui::Context) -> bool {
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    {
+        crate::embedded::visible(ctx, "quickAccessToolbar")
+    }
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+    {
+        let _ = ctx;
+        true
+    }
+}

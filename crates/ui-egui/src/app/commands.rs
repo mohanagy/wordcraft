@@ -28,6 +28,16 @@ impl WordApp {
     /// Close, Envelopes, Labels and Finish & Merge on a document with unsaved changes first ask
     /// Save / Don't Save / Cancel, and the command runs once that is answered (`ui.saveChanges`).
     pub fn run(&mut self, id: &str, params: Value) -> Result<Value, String> {
+        #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+        if self.ctx.as_ref().is_some_and(|ctx| !crate::embedded::command_allowed(ctx, id, &params)) {
+            return Err("Command hidden by the embedding host".into());
+        }
+        #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+        if matches!(id, "file.save" | "file.saveAs")
+            && self.ctx.as_ref().is_some_and(|ctx| crate::host_state::state(ctx).lock().unwrap_or_else(|e| e.into_inner()).pending.is_some())
+        {
+            return Err("Waiting for the host to confirm the previous save".into());
+        }
         // Comment text still being typed is written first, so a save or export has it and a
         // close, New or Open counts it as a change (#1348). A draft the document refuses is not
         // part of it: saving and exporting go on without it (the refusal stays on the status
@@ -167,12 +177,27 @@ impl WordApp {
             // an imported .doc saved as .docx) is a new file too, never an overwrite.
             let opened_name = self.session.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string());
             let new_file = id == "file.saveAs" || opened_name.as_deref() != Some(name.as_str());
+            #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+            let awaiting_host = if marked_saved && self.services.host_save.is_some() {
+                if let Some(ctx) = &ctx { crate::embedded::begin_save(ctx, self.session.document_id(), self.session.rev(), None)? } else { false }
+            } else {
+                false
+            };
+            #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+            let new_file = if ctx.as_ref().is_some_and(crate::embedded::force_save) { false } else { new_file };
             let delivered = match (&self.services.host_save, &self.services.download) {
                 (Some(host), _) => host(&name, &bytes, marked_saved && new_file),
                 (None, Some(download)) => download(&name, &bytes),
                 (None, None) => Ok(()),
             };
             if let Err(e) = delivered {
+                #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+                if let Some(ctx) = &ctx {
+                    let shared = crate::host_state::state(ctx);
+                    let mut s = shared.lock().unwrap_or_else(|e| e.into_inner());
+                    s.pending = None;
+                    self.session.dirty = true;
+                }
                 let msg = i18n::fmt(tl!("Couldn't download {name}: {error}"), &[("name", &name), ("error", &e)]);
                 log::error!("download of {name} failed: {e}");
                 self.status(msg.clone());
@@ -180,6 +205,15 @@ impl WordApp {
             }
             if marked_saved {
                 self.session.dirty = false;
+                #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+                {
+                    self.session.dirty = awaiting_host;
+                    if !awaiting_host {
+                        if let Some(ctx) = &ctx {
+                            crate::embedded::normal_saved(ctx, self.session.document_id());
+                        }
+                    }
+                }
                 // The host page keeps the file under this name now, as a desktop save would.
                 if self.services.host_save.is_some() {
                     self.session.path = Some(std::path::PathBuf::from(&name));
@@ -745,6 +779,7 @@ impl WordApp {
                         .into(),
                 ));
             }
+            #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
             "ui.discord" => {
                 self.canvas.open_url = Some("https://discord.gg/artcraft".into());
                 json!({})
@@ -813,16 +848,16 @@ impl WordApp {
         };
         match hook() {
             Ok(DefaultApp::SettingsOpened) => {
-                self.status(tl!("In Default apps, choose WordCraft for the document types you want it to open."));
+                self.status(crate::display_text(tl!("In Default apps, choose WordCraft for the document types you want it to open.")).as_ref());
                 Ok(json!({"settingsOpened": true}))
             }
             Ok(DefaultApp::MadeDefault) => {
-                self.status(tl!("WordCraft is now the default app for Word documents."));
+                self.status(crate::display_text(tl!("WordCraft is now the default app for Word documents.")).as_ref());
                 Ok(json!({"default": true}))
             }
             Err(e) => {
                 log::warn!("make default app: {e}");
-                let msg = i18n::fmt(tl!("Couldn't make WordCraft the default: {error}"), &[("error", &e)]);
+                let msg = i18n::fmt(crate::display_text(tl!("Couldn't make WordCraft the default: {error}")).as_ref(), &[("error", &e)]);
                 self.status(msg.clone());
                 Err(msg)
             }
