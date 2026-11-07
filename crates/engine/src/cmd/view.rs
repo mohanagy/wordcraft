@@ -92,6 +92,7 @@ pub fn specs() -> Vec<CommandSpec> {
         // The session can't paint: like split and new windows, this queues a request the front
         // end applies to its theme setting (which persists per user). Without a value it toggles
         // light and dark, as the manual switch did.
+        #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
         CommandSpec::new("view.interfaceTheme", "Interface Theme", "View › Dark Mode", |s, v| match v.get("value") {
             None => {
                 s.push_ui_request(json!({"toggle": "interfaceTheme"}));

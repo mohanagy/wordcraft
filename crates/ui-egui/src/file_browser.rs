@@ -7,6 +7,8 @@
 //! chosen type, a file name field and the file types. It only lists folders the user navigates to
 //! and never reads a file: the picked path goes to the same follow-up as the system dialog's.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use std::path::{Path, PathBuf};
 
 use egui::{Align2, Rect, Sense, Ui, pos2, vec2};
@@ -310,6 +312,7 @@ pub(crate) fn show(app: &mut WordApp, ctx: &egui::Context) {
     let t = Tokens::get(ctx);
     let mut done: Option<Option<PathBuf>> = None;
     let window = egui::Window::new(tl!(b.title()))
+        .frame(crate::theme::dialog_frame(ctx))
         .id(egui::Id::unique("builtin_file_browser"))
         .collapsible(false)
         .resizable(false)
@@ -365,7 +368,7 @@ fn body(ui: &mut Ui, b: &mut FileBrowser, t: &Tokens) -> Option<Option<PathBuf>>
         let entries: &[Entry] = b.listing.as_ref().map(|l| l.entries.as_slice()).unwrap_or(&[]);
         // An unreadable folder has its own message below; the hint is for a listing that came back empty.
         let listed = b.listing.is_ok();
-        egui::ScrollArea::vertical().max_height(300.0).min_scrolled_height(300.0).auto_shrink([false, false]).show_rows(
+        egui::ScrollArea::vertical().max_height(300.0).min_scrolled_height(300.0).auto_shrink([false, false]).host_show_rows(
             ui,
             ROW,
             entries.len(),
@@ -399,7 +402,7 @@ fn body(ui: &mut Ui, b: &mut FileBrowser, t: &Tokens) -> Option<Option<PathBuf>>
                     let at = pos2(if rtl { text_x - galley.size().x } else { text_x }, r.center().y - galley.size().y / 2.0);
                     let elided = galley.elided;
                     ui.painter().galley(at, galley, t.text);
-                    let resp = if elided { resp.on_hover_text(&e.name) } else { resp };
+                    let resp = if elided { resp.host_hover_text(&e.name) } else { resp };
                     if resp.double_clicked() {
                         if e.dir {
                             go = Some(e.path.clone());
@@ -495,7 +498,7 @@ fn icon_button(ui: &mut Ui, t: &Tokens, icon: &str, tip: &str, enabled: bool) ->
     }
     let c = if enabled { t.icon } else { t.text_disabled };
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(18.0, 18.0)), icon, c, if enabled { t.accent } else { c });
-    resp.on_hover_text(tip).clicked()
+    resp.host_hover_text(tip).clicked()
 }
 
 #[cfg(test)]

@@ -2,6 +2,7 @@ use super::shell::{Next, go};
 #[cfg(not(target_arch = "wasm32"))]
 use super::{AfterPick, Asked, FileDialogRequest};
 use super::{RefsDialog, Serialize, Source, Tokens, Ui, Value, WordApp, buttons, json, vec2};
+use crate::theme::HostScrollExt as _;
 
 // ---------------------------------------------------------------------------------------------
 // Sources
@@ -236,7 +237,7 @@ pub(super) fn sources_ui(app: &mut WordApp, ui: &mut Ui, selected: &mut Option<u
     ui.label(tl!("Sources in this document:"));
     egui::Frame::new().stroke(egui::Stroke::new(1.0, t.border_strong)).inner_margin(4.0).show(ui, |ui| {
         ui.set_min_size(vec2(380.0, 160.0));
-        egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(220.0).host_show(ui, |ui| {
             if list.is_empty() {
                 ui.label(egui::RichText::new(tl!("No sources yet.")).color(t.text_dim));
             }

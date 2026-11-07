@@ -3,6 +3,7 @@
 //! (line style, width and colour, and which edges) and cell alignment, over a live preview. OK
 //! runs `table.newStyle` / `table.modifyStyle` with only what changed.
 
+use crate::theme::HostHoverExt as _;
 use egui::{Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -288,7 +289,7 @@ fn edge_glyph(ui: &mut Ui, edges: &str) {
 fn align_button(ui: &mut Ui, (v, h): (VAlign, Align), on: bool, tip: &str) -> egui::Response {
     let t = Tokens::get(ui.ctx());
     let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
-    let resp = resp.on_hover_text(tip);
+    let resp = resp.host_hover_text(tip);
     let p = ui.painter_at(r);
     let bg = if on {
         t.checked
@@ -515,10 +516,10 @@ pub fn body(app: &mut WordApp, ui: &mut Ui, f: Form) -> bool {
                 r.font = f;
             }
             let size = ui.add(egui::TextEdit::singleline(&mut r.size).desired_width(36.0));
-            size.on_hover_text(tl!("Size:")).accessible_name(tl!("Size:"));
-            ui.toggle_value(&mut r.bold, egui::RichText::new("B").strong()).on_hover_text(tl!("Bold"));
-            ui.toggle_value(&mut r.italic, egui::RichText::new("I").italics()).on_hover_text(tl!("Italic"));
-            ui.toggle_value(&mut r.underline, egui::RichText::new("U").underline()).on_hover_text(tl!("Underline"));
+            size.host_hover_text(tl!("Size:")).accessible_name(tl!("Size:"));
+            ui.toggle_value(&mut r.bold, egui::RichText::new("B").strong()).host_hover_text(tl!("Bold"));
+            ui.toggle_value(&mut r.italic, egui::RichText::new("I").italics()).host_hover_text(tl!("Italic"));
+            ui.toggle_value(&mut r.underline, egui::RichText::new("U").underline()).host_hover_text(tl!("Underline"));
             ui.push_id("tstyle_color", |ui| {
                 ui.label(tl!("Font color:"));
                 color_menu(ui, &theme, &mut r.color);

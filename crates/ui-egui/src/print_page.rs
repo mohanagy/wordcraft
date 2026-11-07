@@ -3,6 +3,8 @@
 //! Page range and parity shape the PDF. Native printer settings and copy collation go to
 //! the shared spooler; browser printing and saved print PDFs retain copies in the PDF.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use std::sync::Arc;
 
 use egui::{Rect, Sense, Stroke, TextureHandle, Ui, pos2, vec2};
@@ -165,7 +167,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             if crate::rtl::flows(ui) {
                 ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
             }
-            egui::ScrollArea::vertical().id_salt("print_settings").show(ui, |ui| {
+            egui::ScrollArea::vertical().id_salt("print_settings").host_show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 let native = app.services.print_native.is_some();
                 let hook = native || app.services.print.is_some();
@@ -318,7 +320,7 @@ fn preview(app: &mut WordApp, ui: &mut Ui, lay: &DocLayout, total: usize) {
     let scale = app.ui.print.zoom.map_or(fit, |z| z * crate::canvas::PX_PER_PT);
     let size = vec2(pw * scale, ph * scale);
     let label = crate::i18n::fmt(tl!("Page {page} of {pages}"), &[("page", &(page + 1).to_string()), ("pages", &total.to_string())]);
-    egui::ScrollArea::both().id_salt("print_preview").auto_shrink(false).max_width(pane.x).max_height(pane.y).show(ui, |ui| {
+    egui::ScrollArea::both().id_salt("print_preview").auto_shrink(false).max_width(pane.x).max_height(pane.y).host_show(ui, |ui| {
         let room = vec2((size.x + 2.0 * PREVIEW_MARGIN).max(ui.available_width()), (size.y + 2.0 * PREVIEW_MARGIN).max(ui.available_height()));
         let (area, _) = ui.allocate_exact_size(room, Sense::hover());
         let r = Rect::from_center_size(area.center(), size);
@@ -342,7 +344,7 @@ fn preview(app: &mut WordApp, ui: &mut Ui, lay: &DocLayout, total: usize) {
                 ui.painter().rect_filled(r, 3.0, t.hover);
             }
             icons::paint(ui.painter(), r.shrink(4.0), icon, col, col);
-            enabled && resp.on_hover_text(tip).clicked()
+            enabled && resp.host_hover_text(tip).clicked()
         };
         if nav(ui, if rtl { "chevronRight" } else { "chevronLeft" }, tl!("Previous Page"), page > 0) {
             app.ui.print.preview = page - 1;
@@ -370,7 +372,7 @@ fn preview(app: &mut WordApp, ui: &mut Ui, lay: &DocLayout, total: usize) {
             if room >= 40.0 {
                 let mut v = z;
                 ui.spacing_mut().slider_width = room.min(110.0);
-                let response = ui.add(egui::Slider::new(&mut v, 0.1..=5.0).logarithmic(true).show_value(false)).on_hover_text(tl!("Zoom"));
+                let response = ui.add(egui::Slider::new(&mut v, 0.1..=5.0).logarithmic(true).show_value(false)).host_hover_text(tl!("Zoom"));
                 response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, ui.is_enabled(), tl!("Zoom")));
                 if response.changed() {
                     app.ui.print.zoom = Some(v.clamp(0.1, 5.0));

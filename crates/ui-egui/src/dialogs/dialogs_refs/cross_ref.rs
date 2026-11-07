@@ -1,6 +1,7 @@
 use super::common::{BUILT_IN_LABELS, choice};
 use super::shell::Next;
 use super::{Serialize, Ui, Value, WordApp, buttons, json, vec2};
+use crate::theme::HostScrollExt as _;
 
 // ---------------------------------------------------------------------------------------------
 // Cross-reference
@@ -82,7 +83,7 @@ pub(super) fn cross_ref_ui(app: &mut WordApp, ui: &mut Ui, f: &mut CrossRefForm)
     ui.add_space(4.0);
     ui.label(tl!("For which item:"));
     egui::Frame::group(ui.style()).show(ui, |ui| {
-        egui::ScrollArea::vertical().max_height(180.0).auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(180.0).auto_shrink([false, false]).host_show(ui, |ui| {
             ui.set_width(320.0);
             if f.targets.is_empty() {
                 ui.weak(tl!("Nothing of this type in the document."));

@@ -65,6 +65,9 @@ fn colors(value: &Value) -> Option<[Color32; 5]> {
 }
 fn valid_token(key: &str, value: &Value) -> bool {
     match key {
+        "dialog" | "popup" | "toast" | "tooltip" | "toolstrip" | "scrollbar" | "scrollbar_thumb" | "backstage_nav" | "backstage_content" => {
+            color(value).is_some()
+        }
         "title_bar" | "ribbon" | "tab_strip" | "canvas" | "panel" | "border" | "border_strong" | "text" | "text_dim" | "text_disabled" | "icon"
         | "hover" | "pressed" | "checked" | "accent" | "nav" | "accent_text" | "on_accent" | "input" | "input_border" | "group_label" | "ruler"
         | "ruler_margin" | "ruler_tick" | "status_bar" | "selection" | "find_highlight" | "page_shadow" | "handle" | "handle_shadow" | "guide"
@@ -177,9 +180,15 @@ fn assign_color(slot: &mut Color32, value: &Value) {
         *slot = c;
     }
 }
-pub fn tokens(ctx: &Context, mut t: Tokens) -> Tokens {
-    if ACTIVE {
-        for (key, value) in current(ctx).theme {
+pub fn tokens(ctx: &Context, t: Tokens) -> Tokens {
+    if !ACTIVE {
+        return t;
+    }
+    configured_tokens(t, current(ctx))
+}
+fn configured_tokens(mut t: Tokens, config: Config) -> Tokens {
+    {
+        for (key, value) in config.theme.clone() {
             match key.as_str() {
                 "title_bar" => {
                     assign_color(&mut t.title_bar, &value);
@@ -336,10 +345,37 @@ pub fn tokens(ctx: &Context, mut t: Tokens) -> Tokens {
             }
         }
     }
+    {
+        t.dialog = t.menu;
+        t.popup = t.menu;
+        t.toast = t.menu;
+        t.tooltip = t.menu;
+        t.toolstrip = t.ribbon;
+        t.scrollbar = t.panel;
+        t.scrollbar_thumb = t.hover;
+        t.backstage_nav = t.nav;
+        t.backstage_content = t.ribbon;
+        for (key, value) in config.theme.clone() {
+            if let Some(c) = color(&value) {
+                match key.as_str() {
+                    "dialog" => t.dialog = c,
+                    "popup" => t.popup = c,
+                    "toast" => t.toast = c,
+                    "tooltip" => t.tooltip = c,
+                    "toolstrip" => t.toolstrip = c,
+                    "scrollbar" => t.scrollbar = c,
+                    "scrollbar_thumb" => t.scrollbar_thumb = c,
+                    "backstage_nav" => t.backstage_nav = c,
+                    "backstage_content" => t.backstage_content = c,
+                    _ => {}
+                }
+            }
+        }
+    }
     t
 }
 const CHROME_KEYS: &[&str] =
-    &["titlebar", "homeTab", "openTab", "autosave", "share", "quickAccessToolbar", "citationsTab", "comments", "editingMode"];
+    &["fileNew", "fileClose", "titlebar", "homeTab", "openTab", "autosave", "share", "quickAccessToolbar", "citationsTab", "comments", "editingMode"];
 pub fn apply(app: &mut crate::WordApp, ctx: &Context) {
     app.ctx = Some(ctx.clone());
     let brand = current(ctx).branding.unwrap_or_else(|| "Editor".into());
@@ -364,13 +400,15 @@ pub fn apply(app: &mut crate::WordApp, ctx: &Context) {
         app.ui.tab = "Insert".into();
     }
     if app.ui.backstage && !page_visible(ctx, &app.ui.backstage_page) {
-        app.ui.backstage_page = "new".into();
+        app.ui.backstage_page = ["home", "new", "open", "options"].into_iter().find(|p| page_visible(ctx, p)).unwrap_or("options").into();
     }
 }
 pub fn page_visible(ctx: &Context, page: &str) -> bool {
     match page {
         "home" => visible(ctx, "homeTab"),
         "open" => visible(ctx, "openTab"),
+        "new" => visible(ctx, "fileNew"),
+        "close" => visible(ctx, "fileClose"),
         _ => true,
     }
 }
@@ -381,6 +419,22 @@ pub fn command_allowed(ctx: &Context, id: &str, p: &Value) -> bool {
     command_policy(ctx, id, p)
 }
 fn command_policy(ctx: &Context, id: &str, p: &Value) -> bool {
+    if id.starts_with("ai.")
+        || id.starts_with("view.theme")
+        || matches!(id, "ui.theme" | "ui.darkMode" | "view.interfaceTheme" | "references.researcher")
+    {
+        return false;
+    }
+    if (id.starts_with("file.new") || id == "create.blank") && !configured_visible(ctx, "fileNew") {
+        return false;
+    }
+    if id.starts_with("file.close") && !configured_visible(ctx, "fileClose") {
+        return false;
+    }
+    if id == "file.options" && p.get("pane").and_then(Value::as_str) == Some("agents") {
+        return false;
+    }
+
     if matches!(id, "ui.discord" | "ui.checkForUpdates" | "help.checkForUpdates") || id.starts_with("languagePack.") {
         return false;
     }
@@ -413,6 +467,8 @@ fn configured_page_visible(ctx: &Context, page: &str) -> bool {
     match page {
         "home" => configured_visible(ctx, "homeTab"),
         "open" => configured_visible(ctx, "openTab"),
+        "new" => configured_visible(ctx, "fileNew"),
+        "close" => configured_visible(ctx, "fileClose"),
         _ => true,
     }
 }
@@ -635,5 +691,58 @@ mod host_ack_revision_tests {
         shared.lock().unwrap().actions.push_back(Action::Saved { ok: true, error: None });
         process_actions(&mut app, &ctx);
         assert!(app.session.dirty, "an older stored snapshot cannot clear a newer edit");
+    }
+}
+
+#[cfg(test)]
+mod round3_tests {
+    use super::*;
+    #[test]
+    fn validates_every_surface_slot() {
+        let ctx = Context::default();
+        for key in ["dialog", "popup", "toast", "tooltip", "toolstrip", "scrollbar", "scrollbarThumb", "backstageNav", "backstageContent"] {
+            let result = configure(&ctx, &json!({"theme":{key:"#fd12ab"}}));
+            assert_eq!(result["applied"], json!([format!("theme.{key}")]));
+            let result = configure(&ctx, &json!({"theme":{key:"invalid"}}));
+            assert_eq!(result["ignored"], json!([format!("theme.{key}")]));
+        }
+    }
+    #[test]
+    fn new_close_and_removed_preferences_are_not_dispatchable() {
+        let ctx = Context::default();
+        configure(&ctx, &json!({"chrome":{"fileNew":false,"fileClose":false}}));
+        for id in ["file.new", "file.newFromTemplate", "file.close", "file.closeDocument", "ui.theme", "references.researcher"] {
+            assert!(!command_policy(&ctx, id, &json!({})), "{id}");
+        }
+        assert!(!command_policy(&ctx, "ui.backstage", &json!({"page":"new"})));
+        assert!(!command_policy(&ctx, "ui.backstage", &json!({"page":"close"})));
+        assert!(command_policy(&ctx, "file.save", &json!({})));
+    }
+}
+
+#[cfg(test)]
+mod host_palette_tests {
+    use super::*;
+    #[test]
+    fn each_new_region_uses_its_own_validated_host_color() {
+        let ctx = Context::default();
+        configure(
+            &ctx,
+            &json!({"theme":{"dialog":"#ffb2ed","popup":"#b7ffce","toast":"#ffcc85","tooltip":"#e7c7ff","toolstrip":"#95f4f0","scrollbar":"#ffbc7d","scrollbarThumb":"#6c138c","backstageNav":"#79edaa","backstageContent":"#fcdf95"}}),
+        );
+        let t = configured_tokens(Tokens::light(), current(&ctx));
+        for (actual, expected) in [
+            (t.dialog, "#ffb2ed"),
+            (t.popup, "#b7ffce"),
+            (t.toast, "#ffcc85"),
+            (t.tooltip, "#e7c7ff"),
+            (t.toolstrip, "#95f4f0"),
+            (t.scrollbar, "#ffbc7d"),
+            (t.scrollbar_thumb, "#6c138c"),
+            (t.backstage_nav, "#79edaa"),
+            (t.backstage_content, "#fcdf95"),
+        ] {
+            assert_eq!(Some(actual), color(&json!(expected)), "{expected}");
+        }
     }
 }

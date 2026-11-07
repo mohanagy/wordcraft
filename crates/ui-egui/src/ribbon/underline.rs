@@ -1,5 +1,6 @@
 use super::common::mi;
 use super::{Rect, Stroke, Target, Tokens, Ui, WordApp, json, pos2, vec2};
+use crate::theme::HostHoverExt as _;
 
 /// The underline styles Home › Underline offers as line samples: (`format.underline` style, name).
 pub(super) const UNDERLINE_STYLES: [(&str, &str); 8] = [
@@ -45,7 +46,7 @@ fn underline_item(ui: &mut Ui, app: &mut WordApp, style: &str, name: &str) {
     let t = Tokens::get(ui.ctx());
     let color = if enabled { t.text } else { t.text_disabled };
     paint_underline(ui.painter(), resp.rect.shrink2(vec2(10.0, 0.0)), style, color);
-    if resp.on_hover_text(label).clicked() {
+    if resp.host_hover_text(label).clicked() {
         crate::widgets::run_from_ribbon(app, "format.underline", json!({"style": style}));
         ui.close();
     }

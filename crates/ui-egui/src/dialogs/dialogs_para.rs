@@ -2,6 +2,8 @@
 //! (`para.tabs`; `para.borders`, `para.shading`, `format.set`, `format.shading`,
 //! `design.pageBorders`) as one undo step, so agents get the same result without the dialog.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use egui::{Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -223,7 +225,7 @@ pub fn tabs(app: &mut WordApp, ui: &mut Ui, f: &mut TabsForm) -> bool {
                 } else {
                     // The stops as an inline-editable table: position, alignment, clear. Fill the
                     // frame, so rows span its width and the scrollbar sits at its edge.
-                    egui::ScrollArea::vertical().max_height(96.0).auto_shrink([false, true]).show(ui, |ui| {
+                    egui::ScrollArea::vertical().max_height(96.0).auto_shrink([false, true]).host_show(ui, |ui| {
                         for i in 0..f.stops.len() {
                             let Some(t) = f.stops.get(i).copied() else { continue };
                             ui.push_id(i, |ui| {
@@ -285,7 +287,7 @@ pub fn tabs(app: &mut WordApp, ui: &mut Ui, f: &mut TabsForm) -> bool {
                                     }
                                     ui.with_layout(crate::rtl::far_side(ui, egui::Align::Center), |ui| {
                                         ui.add_space(10.0); // clear of the scrollbar
-                                        if ui.add(egui::Button::new("×").small().frame(false)).on_hover_text(tl!("Clear")).clicked() {
+                                        if ui.add(egui::Button::new("×").small().frame(false)).host_hover_text(tl!("Clear")).clicked() {
                                             remove = Some(i);
                                         }
                                     });

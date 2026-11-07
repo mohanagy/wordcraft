@@ -2,6 +2,8 @@
 //! visible full-resolution tiles for exceptionally tall pages), with the caret, selection,
 //! rulers and mouse editing drawn by egui on top.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 
@@ -1288,13 +1290,13 @@ fn finish_canvas_frame(finish: CanvasFinish<'_>, out: egui::scroll_area::ScrollA
         ui.scope_builder(egui::UiBuilder::new().max_rect(footer), |ui| {
             egui::Frame::popup(ui.style()).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    if ui.add_enabled(app.canvas.scroll_offset.x > 0.5, egui::Button::new("‹")).on_hover_text(tl!("Previous Page")).clicked() {
+                    if ui.add_enabled(app.canvas.scroll_offset.x > 0.5, egui::Button::new("‹")).host_hover_text(tl!("Previous Page")).clicked() {
                         turn_read_page(app, -1.0);
                     }
                     ui.label(format!("{} / {}", current.min(total.max(1)), total));
                     if ui
                         .add_enabled(app.canvas.scroll_offset.x + 0.5 < app.canvas.scroll_max.x, egui::Button::new("›"))
-                        .on_hover_text(tl!("Next Page"))
+                        .host_hover_text(tl!("Next Page"))
                         .clicked()
                     {
                         turn_read_page(app, 1.0);
@@ -1324,7 +1326,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     let mut ui_area = ui.new_child(egui::UiBuilder::new().max_rect(area));
     let mut ime_geometry: Option<(Rect, Rect)> = None;
     let mut ime_interrupt = false;
-    let out = scroll_area.show_viewport(&mut ui_area, |ui, viewport| {
+    let out = scroll_area.host_show_viewport(&mut ui_area, |ui, viewport| {
         origin = ui.min_rect().min - viewport.min.to_vec2();
         let content = Rect::from_min_size(ui.min_rect().min, geo.size);
         let resp = canvas_response(ui, content, scroll_target);

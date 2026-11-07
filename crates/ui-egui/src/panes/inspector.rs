@@ -1,4 +1,6 @@
 use super::{Stroke, Tokens, Ui, Value, WordApp, json, regular, semibold, vec2};
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 
 /// Style Inspector: the paragraph and character levels at the caret, each with its style and the
 /// direct formatting on top, and a button to clear each level.
@@ -21,7 +23,7 @@ pub(super) fn inspector(app: &mut WordApp, ui: &mut Ui) {
     let pdirect = direct_list(&para["direct"]);
     let cdirect = direct_list(&chr["direct"]);
     let mut clear: Option<&str> = None;
-    egui::ScrollArea::vertical().show(ui, |ui| {
+    egui::ScrollArea::vertical().host_show(ui, |ui| {
         section(ui, &t, "Paragraph", |ui| {
             if level_row(ui, &t, "Style", &pstyle_shown, false, "Reset to Normal", pstyle == "Normal" && para["style"] == "Normal") {
                 clear = Some("paragraphStyle");
@@ -47,7 +49,7 @@ pub(super) fn inspector(app: &mut WordApp, ui: &mut Ui) {
         });
         ui.add_space(10.0);
         ui.horizontal(|ui| {
-            if ui.button(tl!("Clear All")).on_hover_text(tl!("Clear All Formatting")).clicked() {
+            if ui.button(tl!("Clear All")).host_hover_text(tl!("Clear All Formatting")).clicked() {
                 let _ = app.run("format.clear", json!({}));
                 app.canvas.want_focus = true;
             }
@@ -98,7 +100,7 @@ fn level_row(ui: &mut Ui, t: &Tokens, caption: &str, value: &str, dim: bool, tip
                 c,
                 if enabled { t.accent } else { c },
             );
-            let resp = resp.on_hover_text(tl!(tip));
+            let resp = resp.host_hover_text(tl!(tip));
             clicked = enabled && resp.clicked();
         });
     });

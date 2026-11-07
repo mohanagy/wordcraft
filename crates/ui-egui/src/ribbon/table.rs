@@ -1,5 +1,7 @@
 use super::common::{mi, stack};
 use super::{MeasureExt, Remember, Target, Ui, WordApp, big, group, json, menu_button, small, split, vec2};
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 
 pub(super) fn table_design(app: &mut WordApp, ui: &mut Ui) {
     let look = app.session.sel.focus.path.cell().and_then(|(tp, _, _)| app.session.doc.table(app.session.sel.focus.story, &tp).map(|t| t.props.look));
@@ -38,10 +40,10 @@ pub(super) fn table_design(app: &mut WordApp, ui: &mut Ui) {
             .collect();
         styles.sort_by_key(|(builtin, _, _)| *builtin);
         crate::rtl::island(ui, |ui| {
-            egui::ScrollArea::horizontal().max_width(420.0).show(ui, |ui| {
+            egui::ScrollArea::horizontal().max_width(420.0).host_show(ui, |ui| {
                 ui.horizontal(|ui| {
                     for (_, id, name) in styles {
-                        if crate::previews::table_style_tile(ui, app, &id).on_hover_text(name).clicked() {
+                        if crate::previews::table_style_tile(ui, app, &id).host_hover_text(name).clicked() {
                             let _ = app.run("table.style", json!({"style": id}));
                         }
                     }

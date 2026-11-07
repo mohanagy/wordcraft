@@ -1,5 +1,7 @@
 //! File tab (Backstage): Home/New, Open, Info, Save As, Print, Export, Close, Options, About.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use egui::{Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::json;
 
@@ -69,7 +71,12 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
         .exact_size(200.0)
         // Fixed width, as in Word: without this egui shows a resize handle that does nothing (#502).
         .resizable(false)
-        .frame(egui::Frame::NONE.fill(t.nav).inner_margin(egui::Margin { left: 0, right: 0, top: if mac { 0 } else { 12 }, bottom: 12 }))
+        .frame(egui::Frame::NONE.fill(crate::theme::surface(ui.ctx(), "backstage_nav", t.nav)).inner_margin(egui::Margin {
+            left: 0,
+            right: 0,
+            top: if mac { 0 } else { 12 },
+            bottom: 12,
+        }))
         .show(ui, |ui| {
             // Right to left the navigation is on the right, away from the macOS traffic lights.
             let rtl = crate::rtl::on();
@@ -92,8 +99,8 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                     ui.painter(),
                     Rect::from_center_size(c, vec2(18.0, 18.0)),
                     if rtl { "chevronRight" } else { "chevronLeft" },
-                    egui::Color32::WHITE,
-                    egui::Color32::WHITE,
+                    crate::theme::surface(ui.ctx(), "text", egui::Color32::WHITE),
+                    crate::theme::surface(ui.ctx(), "text", egui::Color32::WHITE),
                 );
                 resp
             } else {
@@ -107,8 +114,8 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                     ui.painter(),
                     Rect::from_center_size(c, vec2(18.0, 18.0)),
                     if rtl { "chevronRight" } else { "chevronLeft" },
-                    egui::Color32::WHITE,
-                    egui::Color32::WHITE,
+                    crate::theme::surface(ui.ctx(), "text", egui::Color32::WHITE),
+                    crate::theme::surface(ui.ctx(), "text", egui::Color32::WHITE),
                 );
                 resp
             };
@@ -129,11 +136,15 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, on, tl!(label)));
                 let active = app.ui.backstage_page == id;
                 if active {
-                    ui.painter().rect_filled(r, 0.0, egui::Color32::from_white_alpha(46));
+                    ui.painter().rect_filled(r, 0.0, crate::theme::surface(ui.ctx(), "pressed", egui::Color32::from_white_alpha(46)));
                 } else if on && resp.hovered() {
-                    ui.painter().rect_filled(r, 0.0, egui::Color32::from_white_alpha(26));
+                    ui.painter().rect_filled(r, 0.0, crate::theme::surface(ui.ctx(), "hover", egui::Color32::from_white_alpha(26)));
                 }
-                let ink = if on { egui::Color32::WHITE } else { egui::Color32::from_white_alpha(110) };
+                let ink = if on {
+                    crate::theme::surface(ui.ctx(), "text", egui::Color32::WHITE)
+                } else {
+                    crate::theme::surface(ui.ctx(), "text_dim", egui::Color32::from_white_alpha(110))
+                };
                 icons::paint(
                     ui.painter(),
                     Rect::from_center_size(pos2(crate::rtl::lead_x(rtl, r, 31.0), r.center().y), vec2(18.0, 18.0)),
@@ -167,10 +178,16 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                     let (r, resp) = ui.allocate_exact_size(vec2(200.0, 32.0), Sense::click());
                     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), tl!(label)));
                     if resp.hovered() {
-                        ui.painter().rect_filled(r, 0.0, egui::Color32::from_white_alpha(26));
+                        ui.painter().rect_filled(r, 0.0, crate::theme::surface(ui.ctx(), "hover", egui::Color32::from_white_alpha(26)));
                     }
                     let at = pos2(crate::rtl::lead_x(rtl, r, 22.0), r.center().y);
-                    ui.painter().text(at, crate::rtl::lead_center(rtl), tl!(label), regular(13.0), egui::Color32::WHITE);
+                    ui.painter().text(
+                        at,
+                        crate::rtl::lead_center(rtl),
+                        tl!(label),
+                        regular(13.0),
+                        crate::theme::surface(ui.ctx(), "text", egui::Color32::WHITE),
+                    );
                     if resp.clicked() {
                         if id == "discord" {
                             let _ = app.run("ui.discord", json!({}));
@@ -181,26 +198,28 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                 }
             });
         });
-    egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(egui::Margin::symmetric(40, 30))).show(ui, |ui| {
-        // The Print page fills the pane and scrolls its settings and its preview itself (#1156).
-        if app.ui.backstage_page == "print" {
-            crate::rtl::root(ui, |ui| export_page(app, ui));
-            return;
-        }
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            crate::rtl::root(ui, |ui| match app.ui.backstage_page.as_str() {
-                "home" => home_page(app, ui),
-                "new" => new_page(app, ui),
-                "open" => open_page(app, ui),
-                "saveAs" => save_as_page(app, ui),
-                "info" => info_page(app, ui),
-                "recover" => recovery_page(app, ui),
-                "print" | "export" => export_page(app, ui),
-                "options" => crate::options::page(app, ui),
-                _ => home_page(app, ui),
-            })
+    egui::CentralPanel::default()
+        .frame(egui::Frame::NONE.fill(crate::theme::surface(ui.ctx(), "backstage_content", t.ribbon)).inner_margin(egui::Margin::symmetric(40, 30)))
+        .show(ui, |ui| {
+            // The Print page fills the pane and scrolls its settings and its preview itself (#1156).
+            if app.ui.backstage_page == "print" {
+                crate::rtl::root(ui, |ui| export_page(app, ui));
+                return;
+            }
+            egui::ScrollArea::vertical().host_show(ui, |ui| {
+                crate::rtl::root(ui, |ui| match app.ui.backstage_page.as_str() {
+                    "home" => home_page(app, ui),
+                    "new" => new_page(app, ui),
+                    "open" => open_page(app, ui),
+                    "saveAs" => save_as_page(app, ui),
+                    "info" => info_page(app, ui),
+                    "recover" => recovery_page(app, ui),
+                    "print" | "export" => export_page(app, ui),
+                    "options" => crate::options::page(app, ui),
+                    _ => home_page(app, ui),
+                })
+            });
         });
-    });
 }
 
 /// Recovery is a separate copy. Leaving this page never discards it.
@@ -440,7 +459,7 @@ fn new_page(app: &mut WordApp, ui: &mut Ui) {
     ui.horizontal(|ui| {
         ui.label(egui::RichText::new(tl!("Personal")).font(semibold(16.0)));
         ui.add_space(8.0);
-        if ui.small_button(tl!("Refresh")).on_hover_text(folder.to_string_lossy()).clicked() {
+        if ui.small_button(tl!("Refresh")).host_hover_text(folder.to_string_lossy()).clicked() {
             refresh_personal_templates(ui.ctx());
         }
     });
@@ -565,7 +584,7 @@ fn personal_tile(ui: &mut Ui, app: &mut WordApp, p: &PersonalTemplate) {
         );
         let mark = egui::Color32::from_gray(150);
         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(44.0, 44.0)), "documentTemplate", mark, t.accent);
-        let resp = resp.on_hover_text(&p.path);
+        let resp = resp.host_hover_text(&p.path);
         let caption = ui.add(egui::Label::new(egui::RichText::new(&p.label).font(regular(12.5))).truncate().sense(Sense::click()));
         if resp.clicked() || caption.clicked() {
             let failed = open_personal(app, &p.path).err();
@@ -608,7 +627,7 @@ fn open_list(app: &mut WordApp, ui: &mut Ui) {
     for (p, name) in shown.iter().zip(&names) {
         let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(700.0), 40.0), Sense::click());
         // The row shows a name and a path that may not fit: the path in full is its tooltip.
-        let resp = resp.on_hover_text(crate::i18n::isolate_path(p));
+        let resp = resp.host_hover_text(crate::i18n::isolate_path(p));
         // Two documents with the same file name are told apart by their path, as on screen.
         let spoken = if names.iter().filter(|n| *n == name).count() > 1 { format!("{name}, {p}") } else { name.clone() };
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), &spoken));
@@ -680,7 +699,7 @@ fn open_page(app: &mut WordApp, ui: &mut Ui) {
     #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
     if ui
         .button(egui::RichText::new(crate::display_text(tl!("Browse in WordCraft…")).as_ref()).font(medium(14.0)))
-        .on_hover_text(crate::display_text(tl!("Open a file with WordCraft's own browser when the system file dialog doesn't appear.")).as_ref())
+        .host_hover_text(crate::display_text(tl!("Open a file with WordCraft's own browser when the system file dialog doesn't appear.")).as_ref())
         .clicked()
     {
         let _ = app.run("ui.fileBrowser", json!({}));
@@ -705,7 +724,7 @@ fn save_as_page(app: &mut WordApp, ui: &mut Ui) {
     ui.add_space(8.0);
     if ui
         .button(egui::RichText::new(tl!("Save as Word Template…")).font(medium(14.0)))
-        .on_hover_text(tl!("Saves a .dotx template in your templates folder. It shows up in File › New under Personal."))
+        .host_hover_text(tl!("Saves a .dotx template in your templates folder. It shows up in File › New under Personal."))
         .clicked()
     {
         let _ = app.run("ui.saveAsTemplate", json!({}));
@@ -766,7 +785,7 @@ fn info_properties(app: &mut WordApp, ui: &mut Ui, info: &serde_json::Value) {
     ui.add_space(6.0);
     if ui
         .button(egui::RichText::new(tl!("Advanced Properties…")).font(medium(13.5)))
-        .on_hover_text(tl!("View and edit the document's custom properties."))
+        .host_hover_text(tl!("View and edit the document's custom properties."))
         .clicked()
     {
         let _ = app.run("ui.dialog", json!({"name": "customProperties"}));
@@ -813,7 +832,7 @@ fn info_statistics(ui: &mut Ui, info: &serde_json::Value) {
         let font = egui::TextStyle::Body.resolve(ui.style());
         let room = ui.available_width() - if after.trim().is_empty() { 0.0 } else { 40.0 };
         let fitted = crate::theme::fit_text(ui.painter(), &shown, &font, 0.0, ui.visuals().text_color(), room);
-        ui.label(fitted).on_hover_text(&shown);
+        ui.label(fitted).host_hover_text(&shown);
         if !after.trim().is_empty() {
             ui.label(after.trim_start());
         }
@@ -827,7 +846,7 @@ fn export_page(app: &mut WordApp, ui: &mut Ui) {
         let mut markup = app.session.prefs.print_markup;
         if ui
             .checkbox(&mut markup, tl!("Print Markup"))
-            .on_hover_text(tl!(
+            .host_hover_text(tl!(
                 "Comments beside each page and tracked changes in PDFs, prints and images; a comment list at the end of web pages, Markdown and text."
             ))
             .changed()

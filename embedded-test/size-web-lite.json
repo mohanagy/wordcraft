@@ -1,15 +1,15 @@
 {
   "app": "wordcraft",
   "variant": "web-lite",
-  "file": "wordcraft-web-23a91c4cf1ec65b_bg.wasm",
-  "bytes": 55030152,
-  "sha256": "9136ce21fa6c7a14c7a04afa1e19ab58c258d29057de0f530dbe60b931e30172",
+  "file": "wordcraft-web-92b1bf6967fd71e8_bg.wasm",
+  "bytes": 54824743,
+  "sha256": "62b76067898137432fbd1e71a2bfdcbd58b4d0fdecc33106264faac9a7022ac4",
   "categories": {
-    "code": 36507423,
+    "code": 36307963,
     "fonts": 8058865,
     "dictionaries": 3293106,
     "locales": 3782302,
-    "other": 3388456
+    "other": 3382507
   },
   "matches": [
     {

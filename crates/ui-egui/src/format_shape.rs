@@ -3,6 +3,7 @@
 //! gradient (preset, type, direction, angle, stops, rotate with shape). Every change runs
 //! `shape.fill` with the whole fill; a drag applies as it goes and undoes in one step.
 
+use crate::theme::HostHoverExt as _;
 use std::sync::Arc;
 
 use egui::{Color32, Id, Mesh, Pos2, Rect, Response, Sense, Stroke, Ui, pos2, vec2};
@@ -441,7 +442,7 @@ pub fn swatch(ui: &mut Ui, fill: &Fill, tip: &str) -> bool {
     ui.painter().rect_stroke(r.shrink(2.0), 0.0, ring, egui::StrokeKind::Outside);
     let name = tl!(tip);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
-    resp.on_hover_text(name).clicked()
+    resp.host_hover_text(name).clicked()
 }
 
 /// Paints `fill` over `r`: a grid of vertex colours, fine enough for previews.

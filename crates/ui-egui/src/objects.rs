@@ -610,7 +610,12 @@ pub fn paint(app: &WordApp, painter: &Painter, t: &Tokens, layout: &DocLayout, p
         };
         for (p, on) in [(a, glued.0), (b, glued.1)] {
             if let Some(c) = point_on_screen(pages, scale, o.page, p) {
-                painter.circle(c, 4.5, if on { t.accent } else { Color32::WHITE }, egui::Stroke::new(1.2, t.accent));
+                painter.circle(
+                    c,
+                    4.5,
+                    if on { t.accent } else { crate::theme::surface(painter.ctx(), "handle", Color32::WHITE) },
+                    egui::Stroke::new(1.2, t.accent),
+                );
             }
         }
         return;
@@ -711,7 +716,12 @@ fn paint_end_drag(app: &WordApp, d: &ObjectDrag, painter: &Painter, t: &Tokens, 
     let to = best.map_or(at, |b| b.0);
     if let (Some(f), Some(e)) = (point_on_screen(pages, scale, d.object.page, fixed), point_on_screen(pages, scale, d.object.page, to)) {
         painter.line_segment([f, e], egui::Stroke::new(1.5, t.accent));
-        painter.circle(e, 4.5, if best.is_some() { t.accent } else { Color32::WHITE }, egui::Stroke::new(1.2, t.accent));
+        painter.circle(
+            e,
+            4.5,
+            if best.is_some() { t.accent } else { crate::theme::surface(painter.ctx(), "handle", Color32::WHITE) },
+            egui::Stroke::new(1.2, t.accent),
+        );
     }
 }
 

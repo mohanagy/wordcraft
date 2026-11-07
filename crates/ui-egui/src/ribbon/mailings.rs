@@ -1,6 +1,7 @@
 use super::common::{mi, stack};
 use super::language::mi_check;
 use super::{Ui, WordApp, big, group, json, menu_button, small};
+use crate::theme::HostHoverExt as _;
 
 pub(super) fn mailings(app: &mut WordApp, ui: &mut Ui) {
     group(ui, "Create", None, app, |ui, app| {
@@ -112,7 +113,7 @@ fn record_box(ui: &mut Ui, app: &mut WordApp) {
     let key = egui::Id::unique("merge_record_box");
     let mut text = ui.data(|d| d.get_temp::<String>(key)).unwrap_or_else(|| shown.clone());
     let r = ui.add_enabled(on, egui::TextEdit::singleline(&mut text).desired_width(36.0).align(egui::Align2::CENTER_TOP));
-    let r = r.on_hover_text(tl!("Go to Record"));
+    let r = r.host_hover_text(tl!("Go to Record"));
     if r.changed() {
         ui.data_mut(|d| d.insert_temp(key, text.clone()));
     }

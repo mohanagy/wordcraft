@@ -1,43 +1,73 @@
 {
-  "checkedAt": "2026-11-07T00:47:06.440410+00:00",
+  "checkedAt": "2026-11-07T07:13:56.864250+00:00",
+  "round": 3,
   "base": "08afab50b6a1ed19f9af55bb9f74d18f5e17bfa0",
   "branch": "embed/profile",
   "pushes": false,
   "workspaceUnitRun": {
-    "passed": 4157,
+    "passed": 4163,
     "failed": 0,
     "ignored": 4,
-    "command": "cargo test --workspace --lib --bins --features wordcraft-ui-egui/embedded -- --test-threads=1"
-  },
-  "targetedFinalProtocolTests": {
-    "passed": 13,
-    "failed": 0,
-    "command": "cargo test -p wordcraft-ui-egui --lib --features embedded host_ -- --test-threads=1"
+    "command": "cargo test --workspace --lib --bins --features wordcraft-ui-egui/embedded -- --test-threads=2"
   },
   "strictEmbeddedFeatureClippy": "PASS",
   "formatAndDiffCheck": "PASS",
-  "defaultCi": {
-    "status": "PASS",
-    "steps": 9,
-    "scope": "Default full repository cargo xtask ci, including unit tests, interface audit, language data, doctests, assets, layers, wasm"
-  },
+  "defaultCi": "PASS: all nine cargo xtask ci stages",
+  "embeddedWasmCheck": "PASS",
   "fullAndLiteRelease": "PASS: Trunk release, pinned translations/fonts, Binaryen -Oz",
+  "buildRuns": [
+    {
+      "variant": "web",
+      "command": [
+        "trunk",
+        "build",
+        "--skip-version-check",
+        "--release",
+        "--locked",
+        "--features",
+        "embedded",
+        "--html-output",
+        "index.html",
+        "index-embedded.html"
+      ],
+      "exit": 0,
+      "seconds": 503.1,
+      "log": "/private/tmp/wordcraft-r3-build-web.log"
+    },
+    {
+      "variant": "web-lite",
+      "command": [
+        "trunk",
+        "build",
+        "--skip-version-check",
+        "--release",
+        "--locked",
+        "--features",
+        "embedded-lite",
+        "--html-output",
+        "index.html",
+        "--dist",
+        "../../dist/web-lite",
+        "index-embedded.html"
+      ],
+      "exit": 0,
+      "seconds": 281.52,
+      "log": "/private/tmp/wordcraft-r3-build-web-lite.log"
+    }
+  ],
   "sizeReports": [
     "size-web.json",
     "size-web-lite.json"
   ],
-  "stringAudit": "artifact-search.json",
+  "stringAudits": [
+    "artifact-search.json",
+    "artifact-search-lite.json"
+  ],
   "browserChecks": "browser-results.json",
+  "sourceFilesUnchangedSinceBuild": true,
   "limits": [
     "Ignored tests were not run.",
-    "The original host blank-document bytes were not provided; exact original normalization cause is unknown.",
-    "Protocol 1 has no save IDs; see CHANGES.md for conservative timeout/late-ack handling.",
-    "Optional lite build measured; full browser protocol acceptance used the full embedded build."
-  ],
-  "preOptimization": {
-    "file": "wordcraft-web-7dead47329e1eea1_bg.wasm",
-    "beforeWasmOptBytes": 74183322,
-    "beforeWasmOptSha256": "a2897a4a69d9502756652399d30ed35514cdd158b377715c229025faa86bfd1d",
-    "optimization": "Binaryen 133 wasm-opt -Oz"
-  }
+    "See CHANGES.md for protocol 1 acknowledgement ordering and timeout limits.",
+    "Full browser smoke run only; lite was built, measured and string-audited."
+  ]
 }

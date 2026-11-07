@@ -79,7 +79,7 @@ impl WordApp {
             if moved(self) {
                 return;
             }
-            let fill = if screen == chrome::Screen::Focus { chrome::FOCUS_CANVAS } else { t.canvas };
+            let fill = if screen == chrome::Screen::Focus { crate::theme::surface(ui.ctx(), "panel", chrome::FOCUS_CANVAS) } else { t.canvas };
             egui::CentralPanel::default().frame(egui::Frame::NONE.fill(fill)).show(ui, |ui| {
                 canvas::show(self, ui);
             });

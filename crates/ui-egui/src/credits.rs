@@ -3,6 +3,8 @@
 //! build.rs from contributors/contributors.json; nothing is
 //! read at run time.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use std::cmp::Ordering;
 
 use egui::RichText;
@@ -231,7 +233,7 @@ pub fn contributors_ui(ui: &mut egui::Ui) {
                 }
             }
         });
-        if ui.button(if v.ascending { "▲" } else { "▼" }).on_hover_text(tl!("Reverse the order")).clicked() {
+        if ui.button(if v.ascending { "▲" } else { "▼" }).host_hover_text(tl!("Reverse the order")).clicked() {
             v.ascending = !v.ascending;
         }
         ui.separator();
@@ -257,17 +259,17 @@ pub fn contributors_ui(ui: &mut egui::Ui) {
             // once its columns are dragged wider than the dialog.
             ui.allocate_ui(egui::vec2(ui.available_width(), 360.0), |ui| {
                 ui.set_max_height(360.0);
-                egui::ScrollArea::horizontal().auto_shrink([false, false]).show(ui, |ui| table(ui, &list, &mut v));
+                egui::ScrollArea::horizontal().auto_shrink([false, false]).host_show(ui, |ui| table(ui, &list, &mut v));
             });
         } else {
-            egui::ScrollArea::vertical().auto_shrink([false, true]).max_height(360.0).show(ui, |ui| {
+            egui::ScrollArea::vertical().auto_shrink([false, true]).max_height(360.0).host_show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     for (i, c) in list.iter().enumerate() {
                         if i > 0 {
                             ui.label(RichText::new("·").weak());
                         }
                         #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
-                        ui.hyperlink_to(c.name(v.names), format!("https://github.com/{}", c.login)).on_hover_text(c.summary());
+                        ui.hyperlink_to(c.name(v.names), format!("https://github.com/{}", c.login)).host_hover_text(c.summary());
                         #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
                         ui.label(c.name(v.names));
                     }
@@ -387,7 +389,7 @@ fn table(ui: &mut egui::Ui, list: &[&Contributor], v: &mut View) {
         .header(h + 4.0, |mut header| {
             for k in SortKey::ALL {
                 header.col(|ui| {
-                    let r = aligned(ui, k != SortKey::Name, |ui| ui.selectable_label(v.key == k, header_text(k))).on_hover_text(tl!(k.label().0));
+                    let r = aligned(ui, k != SortKey::Name, |ui| ui.selectable_label(v.key == k, header_text(k))).host_hover_text(tl!(k.label().0));
 
                     if r.clicked() {
                         if v.key == k {
@@ -404,7 +406,7 @@ fn table(ui: &mut egui::Ui, list: &[&Contributor], v: &mut View) {
             for (c, cells) in list.iter().zip(rows) {
                 body.row(h, |mut row| {
                     row.col(|ui| {
-                        aligned(ui, false, |ui| contributor_name(ui, &c.name(v.names), c.login)).on_hover_text(c.summary());
+                        aligned(ui, false, |ui| contributor_name(ui, &c.name(v.names), c.login)).host_hover_text(c.summary());
                     });
                     for text in cells {
                         row.col(|ui| {
@@ -448,7 +450,7 @@ pub fn models_ui(ui: &mut egui::Ui) {
     crate::rtl::island(ui, |ui| {
         ui.allocate_ui(egui::vec2(ui.available_width(), 360.0), |ui| {
             ui.set_max_height(360.0);
-            egui::ScrollArea::horizontal().id_salt("credits_models").auto_shrink([false, false]).show(ui, |ui| {
+            egui::ScrollArea::horizontal().id_salt("credits_models").auto_shrink([false, false]).host_show(ui, |ui| {
                 fitted_table(ui, "credits_models", &widths, &MODEL_GROW)
                     .header(h + 4.0, |mut header| {
                         for (title, r) in titles.into_iter().zip(right) {

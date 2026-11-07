@@ -5,6 +5,8 @@
 //! command list next to the toolbar's commands. Every change runs `tools.customizeRibbon`, so
 //! agents get the same result without the dialog; the layout persists with the preferences.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use egui::{Ui, vec2};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -223,7 +225,7 @@ fn ribbon_page(app: &mut WordApp, ui: &mut Ui, f: &mut RibbonForm, h: f32) {
         ui.add_space(h / 2.0 - 10.0);
         let can_add = sel.group.is_some() && !f.command.is_empty();
         let add = ui.add_enabled(can_add, egui::Button::new(tl!("Add >>")).min_size(vec2(96.0, 0.0)));
-        if add.on_disabled_hover_text(tl!("Pick a custom group (New Group makes one)")).clicked() {
+        if add.host_disabled_hover_text(tl!("Pick a custom group (New Group makes one)")).clicked() {
             let mut m = address(&sel);
             m.remove("command");
             m.insert("command".into(), json!(f.command));
@@ -320,7 +322,7 @@ fn tree(app: &mut WordApp, ui: &mut Ui, f: &mut RibbonForm, rows: &[Row], h: f32
     egui::Frame::new().stroke(ui.visuals().widgets.noninteractive.bg_stroke).inner_margin(2.0).show(ui, |ui| {
         ui.set_width(250.0);
         ui.set_height(h);
-        egui::ScrollArea::vertical().id_salt("rb_tree").auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("rb_tree").auto_shrink([false, false]).host_show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.with_layout(egui::Layout::top_down(egui::Align::LEFT), |ui| tree_rows_ui(app, ui, f, rows));
         });

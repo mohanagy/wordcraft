@@ -1,5 +1,7 @@
 use super::chrome::close_button;
 use super::{Dialog, Tokens, Ui, Value, WordApp, json, vec2};
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 
 /// Manage Styles' body. Reads the list from `styles.manage`'s data (never re-running the command,
 /// which would ask to open this dialog again) and acts through commands.
@@ -22,7 +24,7 @@ pub(super) fn manage_styles(app: &mut WordApp, ui: &mut Ui, alphabetical: &mut b
     let t = Tokens::get(ui.ctx());
     let shown = egui::Id::unique("manage_styles_shown");
     egui::Frame::NONE.stroke(egui::Stroke::new(1.0, t.border)).inner_margin(4).show(ui, |ui| {
-        egui::ScrollArea::vertical().id_salt("manage_styles_list").max_height(200.0).auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("manage_styles_list").max_height(200.0).auto_shrink([false, false]).host_show(ui, |ui| {
             ui.set_width(380.0);
             for st in &list {
                 let id = str_of(st, "id");
@@ -95,7 +97,7 @@ pub(super) fn manage_styles(app: &mut WordApp, ui: &mut Ui, alphabetical: &mut b
             app.dialog = Some(Dialog::NewStyle { name: "Style1".into(), based_on: str_of(&cur, "name"), back: true });
         }
         let del = ui.add_enabled(!builtin, egui::Button::new(tl!("Delete")));
-        let del = if builtin { del.on_disabled_hover_text(tl!("Built-in styles can't be deleted.")) } else { del };
+        let del = if builtin { del.host_disabled_hover_text(tl!("Built-in styles can't be deleted.")) } else { del };
         if del.clicked() {
             let _ = app.run("styles.delete", json!({"style": selected}));
             selected.clear();

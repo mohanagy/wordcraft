@@ -2,6 +2,7 @@
 //! the kind of stop, a click on the ruler sets one there, dragging a stop moves it, dragging it off
 //! the ruler clears it, and double-clicking one opens the Tabs dialog. A gesture runs `para.tabs`
 //! once when the button is released, so it is one undo step.
+use crate::theme::HostHoverExt as _;
 use egui::{Painter, Rect, Sense, Shape, Stroke, Ui, pos2, vec2};
 use serde_json::{Value, json};
 use wordcraft_doc::Pos;
@@ -135,7 +136,7 @@ pub(crate) fn selector(app: &mut WordApp, ui: &Ui, corner: Rect) {
         _ => 0.0,
     };
     draw_tab_glyph(&p, b.center().x + nudge, b.max.y - 4.0, kind, false, Stroke::new(1.5, t.text));
-    r.on_hover_text(format!("{}: {}", tl!("Tabs"), tl!(kind_label(kind))));
+    r.host_hover_text(format!("{}: {}", tl!("Tabs"), tl!(kind_label(kind))));
 }
 
 /// Where the stops' glyphs sit on the ruler `bar`, for its numbers to keep clear of (#1878):
@@ -220,7 +221,7 @@ pub(crate) fn stops(app: &mut WordApp, ui: &Ui, hp: &Painter, g: &Ruler<'_>, tab
         }
         open_dialog |= r.double_clicked();
         if !starts && app.canvas.tab_drag.is_none() {
-            r.on_hover_text(format!("{} {}", tl!(kind_label(tab.align)), units.format_with(tab.pos, decimal)));
+            r.host_hover_text(format!("{} {}", tl!(kind_label(tab.align)), units.format_with(tab.pos, decimal)));
         }
     }
 

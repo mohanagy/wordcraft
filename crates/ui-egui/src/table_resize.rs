@@ -269,7 +269,7 @@ pub fn paint(app: &WordApp, painter: &egui::Painter, t: &Tokens, layout: &DocLay
             && let (Some(a), Some(b)) = (s(page, h.x, h.y), s(page, h.right(), h.bottom()))
         {
             let r = Rect::from_two_pos(a, b);
-            painter.rect_filled(r, 0.0, egui::Color32::WHITE);
+            painter.rect_filled(r, 0.0, crate::theme::surface(painter.ctx(), "handle", egui::Color32::WHITE));
             painter.rect_stroke(r, 0.0, Stroke::new(1.0, t.text_dim), egui::StrokeKind::Inside);
         }
     }
@@ -281,7 +281,7 @@ pub fn paint(app: &WordApp, painter: &egui::Painter, t: &Tokens, layout: &DocLay
     let h = tg.handle();
     if let (Some(a), Some(b)) = (s(page, h.x, h.y), s(page, h.right(), h.bottom())) {
         let r = Rect::from_two_pos(a, b);
-        painter.rect_filled(r, 0.0, egui::Color32::WHITE);
+        painter.rect_filled(r, 0.0, crate::theme::surface(painter.ctx(), "handle", egui::Color32::WHITE));
         painter.rect_stroke(r, 0.0, Stroke::new(1.0, t.text_dim), egui::StrokeKind::Inside);
     }
 }

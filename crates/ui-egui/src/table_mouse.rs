@@ -243,7 +243,7 @@ pub fn paint(app: &WordApp, painter: &egui::Painter, t: &Tokens, layout: &DocLay
 
 /// The move handle: a small square with arrows in four directions.
 fn move_handle(painter: &egui::Painter, r: Rect, t: &Tokens) {
-    painter.rect_filled(r, 1.0, Color32::WHITE);
+    painter.rect_filled(r, 1.0, crate::theme::surface(painter.ctx(), "handle", Color32::WHITE));
     painter.rect_stroke(r, 1.0, Stroke::new(1.0, t.text_dim), egui::StrokeKind::Inside);
     let (c, k) = (r.center(), r.width() * 0.34);
     let stroke = Stroke::new(1.0, t.text);
@@ -262,7 +262,7 @@ fn insert_button(painter: &egui::Painter, c: Pos2, from: Pos2, to: Pos2, sc: f32
     painter.line_segment([c, from], Stroke::new(1.0, t.accent));
     painter.line_segment([from, to], Stroke::new(2.0, t.accent));
     let r = (4.5 * sc).clamp(4.0, 12.0);
-    painter.circle_filled(c, r, Color32::WHITE);
+    painter.circle_filled(c, r, crate::theme::surface(painter.ctx(), "handle", Color32::WHITE));
     painter.circle_stroke(c, r, Stroke::new(1.0, t.accent));
     let (k, plus) = (r * 0.55, Stroke::new(1.5, t.accent));
     painter.line_segment([c - vec2(k, 0.0), c + vec2(k, 0.0)], plus);
@@ -275,6 +275,7 @@ fn arrow(painter: &egui::Painter, tip: Pos2, spot: Spot, dark: bool) {
     use std::f32::consts::{FRAC_PI_4, PI};
     let turn = if matches!(spot, Spot::Column(_)) { PI } else { FRAC_PI_4 };
     let (fill, edge) = arrow_colors(spot, dark);
+    let (fill, edge) = (crate::theme::surface(painter.ctx(), "handle", fill), crate::theme::surface(painter.ctx(), "icon", edge));
     // An arrow pointing up from its tip at (0, 0), turned clockwise by `turn` (screen points).
     let (sin, cos) = turn.sin_cos();
     let at = |(x, y): (f32, f32)| tip + vec2(x * cos - y * sin, x * sin + y * cos);

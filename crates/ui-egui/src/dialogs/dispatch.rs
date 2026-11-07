@@ -8,6 +8,7 @@ use super::page_setup::{page_layout_commands, page_paper_group, page_valign_comb
 use super::paragraph::{ParaNumber, apply_paragraph, para_check, para_number};
 use super::styles::manage_styles;
 use super::{Dialog, MeasureExt, Tokens, Ui, Value, WordApp, json, semibold, vec2};
+use crate::theme::HostScrollExt as _;
 
 /// Returns true to close.
 pub(super) fn body(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bool {
@@ -739,7 +740,7 @@ fn link_dialog(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bool {
         ui.label(tl!("Select a place in this document:"));
         let mut chosen: Option<(Value, String)> = None;
         egui::Frame::group(ui.style()).show(ui, |ui| {
-            egui::ScrollArea::vertical().max_height(220.0).min_scrolled_height(160.0).auto_shrink([false, true]).show(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(220.0).min_scrolled_height(160.0).auto_shrink([false, true]).host_show(ui, |ui| {
                 let is = |pick: &Option<(Value, String)>, key: &str, val: &Value| pick.as_ref().is_some_and(|(v, _)| v.get(key) == Some(val));
                 let top = tl!("Top of the Document").to_string();
                 if ui.selectable_label(is(pick, "top", &json!(true)), &top).clicked() {
@@ -1042,6 +1043,7 @@ fn commands_dialog(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bool {
     } else {
         reg.all().iter().filter(|c| !NOT_IN_SEARCH.contains(&c.id) && command_matches(c, query)).collect()
     };
+    hits.retain(|c| crate::theme::host_command_allowed(ui.ctx(), c.id, &json!({})));
     hits.truncate(14);
     let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
     let mut run: Option<&str> = enter.then(|| hits.first().map(|c| c.id)).flatten();
@@ -1249,7 +1251,7 @@ fn insert_merge_field_dialog(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> 
         ui.label(egui::RichText::new(tl!("Select recipients first to choose from their fields.")).small().weak());
     } else {
         ui.label(tl!("Fields:"));
-        egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(220.0).host_show(ui, |ui| {
             for f in fields.iter() {
                 let resp = ui.selectable_label(field == f, f);
                 if resp.clicked() {
@@ -1392,7 +1394,7 @@ fn select_table_dialog(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bool {
     let mut picked = false;
     egui::Frame::group(ui.style()).show(ui, |ui| {
         ui.set_min_width(300.0);
-        egui::ScrollArea::vertical().id_salt("select_table").max_height(220.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("select_table").max_height(220.0).host_show(ui, |ui| {
             for (i, name) in sheets.iter().enumerate() {
                 let r = ui.selectable_label(*selected == i, name.as_str());
                 if r.clicked() || r.double_clicked() {
@@ -1566,7 +1568,7 @@ fn check_errors_dialog(ui: &mut Ui, d: &mut Dialog) -> bool {
         ui.label(tl!("No errors found: every merge field is in the recipient list."));
     } else {
         ui.label(tl!("These merge fields aren't in the recipient list:"));
-        egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(200.0).host_show(ui, |ui| {
             for f in unknown.iter() {
                 ui.label(egui::RichText::new(format!("• {f}")).color(Tokens::get(ui.ctx()).red));
             }

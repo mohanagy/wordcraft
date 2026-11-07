@@ -4,6 +4,8 @@
 //! limits and logs, operators, matrices). Tiles and button pictures are rendered by the math
 //! engine itself.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use egui::{Align2, Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::json;
 use wordcraft_doc::math::parse_linear;
@@ -123,7 +125,7 @@ fn math_menu_button(ui: &mut Ui, app: &mut WordApp, picture: &str, label: &str, 
         crate::widgets::label_line(ui, r.center().x, y, l, regular(11.5), t.text, i + 1 == lines.len());
         y += LABEL_PITCH;
     }
-    let resp = resp.on_hover_text(label.replace('\n', " "));
+    let resp = resp.host_hover_text(label.replace('\n', " "));
     crate::rtl::menu(&resp).show(|ui| {
         ui.set_min_width(260.0);
         menu(ui, app);
@@ -144,7 +146,7 @@ fn tile(ui: &mut Ui, app: &mut WordApp, tpl: &Template, size: egui::Vec2) -> boo
         ui,
         MathPreview { rect: r.shrink(2.0), key: &format!("tpl:{}", tpl.id), linear: tpl.linear, nodes: Some(tpl.nodes()), display: true, points: pt },
     );
-    resp.on_hover_text(tl!(tpl.label)).clicked()
+    resp.host_hover_text(tl!(tpl.label)).clicked()
 }
 
 fn section_heading(ui: &mut Ui, name: &str) {
@@ -157,7 +159,7 @@ fn section_heading(ui: &mut Ui, name: &str) {
 /// A structure gallery's menu.
 fn structure_menu(ui: &mut Ui, app: &mut WordApp, gallery_id: &str) {
     let Some(g) = STRUCTURES.iter().find(|g| g.id == gallery_id) else { return };
-    egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(520.0).host_show(ui, |ui| {
         ui.set_width(330.0);
         for (name, templates) in g.sections {
             section_heading(ui, name);
@@ -180,7 +182,7 @@ fn structure_menu(ui: &mut Ui, app: &mut WordApp, gallery_id: &str) {
 
 /// The ready-made equations (Insert › Equation and Equation › Equation).
 pub fn builtin_menu(ui: &mut Ui, app: &mut WordApp) {
-    egui::ScrollArea::vertical().max_height(560.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(560.0).host_show(ui, |ui| {
         ui.set_width(360.0);
         section_heading(ui, "Built-In");
         for (id, label, lin) in BUILT_INS {
@@ -235,7 +237,7 @@ pub fn insert_button(ui: &mut Ui, app: &mut WordApp) {
         t.accent,
     );
     crate::widgets::label_line(ui, r.center().x, r.min.y + BIG_LABEL_Y, label, regular(11.5), t.text, true);
-    if rt.on_hover_text(tl!("Insert a new equation (Alt+=)")).clicked() {
+    if rt.host_hover_text(tl!("Insert a new equation (Alt+=)")).clicked() {
         let _ = app.run("insert.equation", json!({}));
         app.canvas.want_focus = true;
     }
@@ -281,7 +283,7 @@ fn symbols(ui: &mut Ui, app: &mut WordApp) {
         if ui.add_enabled(start + page < all.len(), egui::Button::new("▼").min_size(vec2(16.0, 22.0))).clicked() {
             ui.data_mut(|d| d.insert_temp(start_id, start + per_row));
         }
-        let resp = ui.add(egui::Button::new("…").min_size(vec2(16.0, 22.0))).on_hover_text(tl!("All symbol sets"));
+        let resp = ui.add(egui::Button::new("…").min_size(vec2(16.0, 22.0))).host_hover_text(tl!("All symbol sets"));
         crate::rtl::menu(&resp).show(|ui| {
             ui.set_width(420.0);
             ui.horizontal_wrapped(|ui| {
@@ -297,7 +299,7 @@ fn symbols(ui: &mut Ui, app: &mut WordApp) {
             ui.separator();
             let set = ui.data(|d| d.get_temp::<usize>(id)).unwrap_or(0);
             if let Some((_, chars)) = SYMBOL_SETS.get(set) {
-                egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
+                egui::ScrollArea::vertical().max_height(360.0).host_show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
                         for c in chars.chars() {
@@ -325,7 +327,7 @@ fn symbol_button(ui: &mut Ui, app: &mut WordApp, c: char, t: &Tokens) -> bool {
     let nodes = vec![wordcraft_doc::math::MNode::Run(wordcraft_doc::math::MRun { text: s.clone(), lit: true, ..Default::default() })];
     paint_math(app, ui, MathPreview { rect: r, key: &format!("sym:{s}"), linear: &s, nodes: Some(nodes), display: false, points: 11.0 });
     let display = math_placeholder(ui, &s);
-    resp.on_hover_text(symbol_tooltip(c, &display)).clicked()
+    resp.host_hover_text(symbol_tooltip(c, &display)).clicked()
 }
 
 /// Append the symbol name or codepoint only when the display is the glyph itself.
@@ -458,7 +460,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                     }
                 },
             );
-            if ui.button(tl!("Close Equation")).on_hover_text(tl!("Leave the equation (Esc)")).clicked() {
+            if ui.button(tl!("Close Equation")).host_hover_text(tl!("Leave the equation (Esc)")).clicked() {
                 let _ = app.run("equation.exit", json!({}));
                 app.canvas.want_focus = true;
             }

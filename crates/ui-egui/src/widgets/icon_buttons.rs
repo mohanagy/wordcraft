@@ -1,6 +1,7 @@
 use super::buttons::DROPDOWN;
 use super::combo::drawn_state;
 use super::{Color32, CornerRadius, Rect, Response, Sense, Stroke, Tokens, Ui, icons, pos2, regular, vec2};
+use crate::theme::HostHoverExt as _;
 
 /// A dialog's primary button (OK, Save, Close): the accent fill with `on_accent` text, per theme.
 pub fn primary_button(ui: &Ui, text: impl Into<String>) -> egui::Button<'static> {
@@ -15,7 +16,7 @@ pub fn icon_button(ui: &mut Ui, icon: &str, tip: &str) -> Response {
     let st = drawn_state(ui, &resp, false);
     ui.painter().rect_filled(r, CornerRadius::same(4), st.fill);
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, t.icon, t.accent);
-    resp.on_hover_text(tip)
+    resp.host_hover_text(tip)
 }
 
 /// A text button with a drawn icon in front. Symbols such as ✎ or 💬 aren't in the interface
@@ -33,7 +34,7 @@ pub fn icon_text_menu_button(ui: &mut Ui, icon: &str, text: &str, font: egui::Fo
 /// The icon-only form of [`icon_text_button`] / [`icon_text_menu_button`] for a crowded strip
 /// (#2026): `label` is the accessible name and the tooltip, not drawn.
 pub fn icon_only_button(ui: &mut Ui, icon: &str, label: &str, font: egui::FontId, marker: bool) -> Response {
-    icon_text_button_with(ui, icon, label, font, marker, false).on_hover_text(label)
+    icon_text_button_with(ui, icon, label, font, marker, false).host_hover_text(label)
 }
 
 /// Width [`icon_text_button`] (or its menu / icon-only forms) takes.

@@ -1,5 +1,7 @@
 //! Title bar (Quick Access Toolbar, title, search, account) and status bar.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use egui::{Align2, Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::json;
 use wordcraft_doc::{PartKind, StoryRef};
@@ -39,7 +41,7 @@ fn qat_button(ui: &mut Ui, app: &mut WordApp, icon: &str, tip: &str, id: &str, e
     let c = if enabled { t.icon } else { t.text_disabled };
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(16.0, 16.0)), icon, c, if enabled { t.accent } else { c });
     let sc = crate::widgets::shortcut_text(app, id);
-    let resp = resp.on_hover_text(if sc.is_empty() { tip.to_string() } else { format!("{tip} ({sc})") });
+    let resp = resp.host_hover_text(if sc.is_empty() { tip.to_string() } else { format!("{tip} ({sc})") });
     if resp.clicked() && enabled {
         let _ = app.run(id, json!({}));
     }
@@ -63,7 +65,8 @@ pub(crate) fn qat_enabled(app: &WordApp, id: &str) -> bool {
 /// The Quick Access Toolbar (#379): the user's commands (Save, Undo, Redo until customized), each
 /// with a right-click menu, then the menu button that customizes it (#376).
 fn quick_access(ui: &mut Ui, app: &mut WordApp) {
-    let ids: Vec<String> = app.session.ribbon.qat().into_iter().map(str::to_string).collect();
+    let ids: Vec<String> =
+        app.session.ribbon.qat().into_iter().filter(|id| crate::theme::host_command_allowed(ui.ctx(), id, &json!({}))).map(str::to_string).collect();
     for (index, id) in ids.iter().enumerate() {
         let id = id.as_str();
         let tip = match id {
@@ -92,7 +95,7 @@ fn quick_access(ui: &mut Ui, app: &mut WordApp) {
         ui.painter().rect_filled(r, 4.0, t.hover);
     }
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(16.0, 16.0)), "more", t.icon, t.accent);
-    let resp = resp.on_hover_text(tl!("Customize Quick Access Toolbar"));
+    let resp = resp.host_hover_text(tl!("Customize Quick Access Toolbar"));
     crate::rtl::menu(&resp).show(|ui| {
         ui.set_min_width(220.0);
         crate::rtl::root(ui, |ui| qat_menu(ui, app));
@@ -143,7 +146,7 @@ fn undo_list_button(ui: &mut Ui, app: &mut WordApp, enabled: bool) {
     }
     let c = if enabled { t.icon } else { t.text_disabled };
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(9.0, 9.0)), "dropdown", c, c);
-    let resp = resp.on_hover_text(tl!("Undo History"));
+    let resp = resp.host_hover_text(tl!("Undo History"));
     crate::rtl::menu(&resp).show(|ui| undo_list(ui, app));
 }
 
@@ -156,7 +159,7 @@ fn undo_list(ui: &mut Ui, app: &mut WordApp) {
     let rows = undo_list_rows(app);
     ui.set_width(W);
     let (mut hovered, mut clicked) = (None, None);
-    egui::ScrollArea::vertical().max_height(ROW * 18.0).auto_shrink([false, true]).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(ROW * 18.0).auto_shrink([false, true]).host_show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
         let rects: Vec<Rect> = (0..rows.len())
             .map(|i| {
@@ -211,6 +214,9 @@ pub(crate) fn qat_menu(ui: &mut Ui, app: &mut WordApp) {
     ui.label(egui::RichText::new(tl!("Customize Quick Access Toolbar")).font(semibold(12.0)));
     ui.separator();
     for id in QAT_MENU {
+        if !crate::theme::host_command_allowed(ui.ctx(), id, &json!({})) {
+            continue;
+        }
         let Some(label) = app.session.registry.get(id).map(|s| tl!(s.label).to_string()) else { continue };
         let on = app.session.ribbon.qat().contains(&id);
         let mark = egui::RichText::new("✓");
@@ -342,8 +348,8 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                         let tip = block
                             .as_ref()
                             .map_or_else(|| tl!("AutoSave saves every change to the file (needs a saved document)").to_string(), |b| b.reason());
-                        let text = text.on_hover_text(tip.as_str()).on_hover_cursor(egui::CursorIcon::PointingHand);
-                        let resp = resp.on_hover_text(tip.as_str()).on_hover_cursor(egui::CursorIcon::PointingHand);
+                        let text = text.host_hover_text(tip.as_str()).on_hover_cursor(egui::CursorIcon::PointingHand);
+                        let resp = resp.host_hover_text(tip.as_str()).on_hover_cursor(egui::CursorIcon::PointingHand);
                         if text.clicked() || resp.clicked() {
                             match block {
                                 None => {
@@ -364,16 +370,19 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                     }
                     qat_end = if rtl { ui.min_rect().min.x } else { ui.min_rect().max.x };
                     ui.with_layout(crate::rtl::far_side(ui, egui::Align::Center), |ui| {
-                        // Account / community.
-                        let (r, resp) = ui.allocate_exact_size(vec2(control_h, control_h), Sense::click());
-                        ui.painter().circle_filled(r.center(), control_h / 2.0 - 1.0, t.accent);
-                        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Account")));
-                        let initials: String = app.session.user_initials().chars().take(2).collect();
-                        ui.painter().text(r.center(), Align2::CENTER_CENTER, initials, semibold(10.5), t.on_accent);
-                        if resp.on_hover_text(format!("{} — set your name in File › Options", app.session.author)).clicked() {
-                            let _ = app.run("ui.backstage", json!({"value": true, "page": "options", "pane": "general"}));
+                        #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
+                        {
+                            // Account / community.
+                            let (r, resp) = ui.allocate_exact_size(vec2(control_h, control_h), Sense::click());
+                            ui.painter().circle_filled(r.center(), control_h / 2.0 - 1.0, t.accent);
+                            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Account")));
+                            let initials: String = app.session.user_initials().chars().take(2).collect();
+                            ui.painter().text(r.center(), Align2::CENTER_CENTER, initials, semibold(10.5), t.on_accent);
+                            if resp.host_hover_text(format!("{} — set your name in File › Options", app.session.author)).clicked() {
+                                let _ = app.run("ui.backstage", json!({"value": true, "page": "options", "pane": "general"}));
+                            }
+                            ui.add_space(8.0);
                         }
-                        ui.add_space(8.0);
                         #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
                         if app.ui.show_discord {
                             let (r, resp) = ui.allocate_exact_size(vec2(84.0, 22.0), Sense::click());
@@ -392,7 +401,7 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                                 medium(11.5),
                                 t.on_accent,
                             );
-                            if resp.on_hover_text(crate::display_text(tl!("Join the ArtCraft community on Discord")).as_ref()).clicked() {
+                            if resp.host_hover_text(crate::display_text(tl!("Join the ArtCraft community on Discord")).as_ref()).clicked() {
                                 let _ = app.run("ui.discord", json!({}));
                             }
                             ui.add_space(8.0);
@@ -434,7 +443,7 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
             let w = text_width(ui.painter(), &shown, &font, track, t.text);
             if available > 24.0 {
                 let rect = Rect::from_center_size(pos2(cx, full.center().y), vec2(w + 8.0, control_h));
-                let response = ui.interact(rect, ui.scope_id().with("document_name"), Sense::click()).on_hover_text(tl!("Rename Document"));
+                let response = ui.interact(rect, ui.scope_id().with("document_name"), Sense::click()).host_hover_text(tl!("Rename Document"));
                 response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &title));
                 if response.clicked() {
                     let _ = app.run("file.rename", json!({}));
@@ -487,7 +496,7 @@ fn search_box(app: &mut WordApp, ui: &mut Ui, control_h: f32) {
         k if k.is_empty() => tl!("Search").to_string(),
         k => format!("{} ({k})", tl!("Search")),
     };
-    if resp.on_hover_text(tip).clicked() {
+    if resp.host_hover_text(tip).clicked() {
         let _ = app.run("tools.search", json!({}));
     }
 }
@@ -533,17 +542,27 @@ pub const SCREEN_BAR_HEIGHT: f32 = 30.0;
 /// Screen View (Search, which finds and runs any command).
 pub fn screen_bar(app: &mut WordApp, ui: &mut Ui, screen: Screen) {
     let t = Tokens::get(ui.ctx());
-    let fill = if screen == Screen::Focus { FOCUS_CANVAS } else { t.title_bar };
+    let fill = if screen == Screen::Focus { crate::theme::surface(ui.ctx(), "panel", FOCUS_CANVAS) } else { t.title_bar };
     egui::Panel::top("screen_bar").exact_size(SCREEN_BAR_HEIGHT).show_separator_line(false).frame(egui::Frame::NONE.fill(fill)).show(ui, |ui| {
         let full = ui.max_rect();
         if screen == Screen::Focus {
             let r = Rect::from_center_size(full.center(), vec2(40.0, 20.0));
             let resp = ui.allocate_rect(r, Sense::click());
-            let shade = if resp.hovered() || app.focus_ribbon { egui::Color32::from_gray(70) } else { egui::Color32::from_gray(40) };
+            let shade = if resp.hovered() || app.focus_ribbon {
+                crate::theme::surface(ui.ctx(), "hover", egui::Color32::from_gray(70))
+            } else {
+                crate::theme::surface(ui.ctx(), "panel", egui::Color32::from_gray(40))
+            };
             ui.painter().rect_filled(r, 4.0, shade);
-            icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), "more", egui::Color32::from_gray(220), t.accent);
+            icons::paint(
+                ui.painter(),
+                Rect::from_center_size(r.center(), vec2(14.0, 14.0)),
+                "more",
+                crate::theme::surface(ui.ctx(), "icon", egui::Color32::from_gray(220)),
+                t.accent,
+            );
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Show the ribbon")));
-            if resp.on_hover_text(tl!("Show the ribbon")).clicked() {
+            if resp.host_hover_text(tl!("Show the ribbon")).clicked() {
                 let _ = app.run("ui.focusRibbon", json!({}));
             }
         } else {
@@ -580,7 +599,11 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
         .exact_size(26.0)
         .frame(
             egui::Frame::NONE
-                .fill(t.status_bar)
+                .fill(if app.status_msg.as_ref().is_some_and(|(_, at)| crate::now_ms() - at < 6000.0) {
+                    crate::theme::surface(ui.ctx(), "toast", t.status_bar)
+                } else {
+                    t.status_bar
+                })
                 .inner_margin(egui::Margin { left: 12, right: 12, top: 0, bottom: 0 })
                 .stroke(Stroke::new(1.0, t.border)),
         )
@@ -612,7 +635,7 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
                         resp
                     };
                     if st(ui, &crate::i18n::fmt(tl!("Page {page} of {pages}"), &[("page", &page.to_string()), ("pages", &l.pages.len().to_string())]))
-                        .on_hover_text(tl!("Go To (⌘⌥G)"))
+                        .host_hover_text(tl!("Go To (⌘⌥G)"))
                         .clicked()
                     {
                         let _ = app.run("ui.dialog", json!({"name": "goto"}));
@@ -648,7 +671,7 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
                         lang.clone()
                     };
                     let tip = dictionary_problem(&lang, &unreadable, missing).unwrap_or_else(|| tl!("Language").to_string());
-                    let resp = st(ui, &shown).on_hover_text(tip);
+                    let resp = st(ui, &shown).host_hover_text(tip);
                     crate::rtl::menu(&resp).show(|ui| {
                         ui.set_min_width(200.0);
                         crate::rtl::root(ui, |ui| crate::ribbon::language_menu(ui, app));
@@ -656,7 +679,7 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
                     if app.session.doc.settings.track_changes {
                         st(ui, tl!("Track Changes: On"));
                     }
-                    if app.session.prefs.overtype && st(ui, tl!("Overtype")).on_hover_text(tl!("Click to switch back to inserting")).clicked() {
+                    if app.session.prefs.overtype && st(ui, tl!("Overtype")).host_hover_text(tl!("Click to switch back to inserting")).clicked() {
                         let _ = app.run("text.overtype", json!({"value": false}));
                     }
                     // The message is drawn where the row is now; the controls on the right are laid
@@ -730,7 +753,7 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
                             }
                             icons::paint(ui.painter(), r.shrink(3.0), icon, t.icon, t.accent);
                             resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, name));
-                            if resp.on_hover_text(name).clicked() {
+                            if resp.host_hover_text(name).clicked() {
                                 let _ = app.run(id, json!({}));
                             }
                         }
@@ -780,7 +803,7 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
                             let rect = Rect::from_min_size(at, vec2(w + 1.0, TypeRung::Caption.line_height()));
                             // The whole message is in the tooltip; the bar only has room for the
                             // beginning of it (#2402).
-                            let _ = ui.interact(rect, status_message_id(), Sense::hover()).on_hover_text(msg.clone());
+                            let _ = ui.interact(rect, status_message_id(), Sense::hover()).host_hover_text(msg.clone());
                             paint_text(ui.painter(), rect.min, Align2::LEFT_TOP, &msg_shown, &font, track, t.accent_text);
                             ui.allocate_space(vec2(w + 1.0, TypeRung::Caption.line_height()));
                         }
@@ -797,7 +820,7 @@ fn small_icon(ui: &mut Ui, icon: &str, tip: &str) -> bool {
         ui.painter().rect_filled(r, 3.0, t.hover);
     }
     icons::paint(ui.painter(), r.shrink(3.0), icon, t.icon, t.accent);
-    resp.on_hover_text(tip).clicked()
+    resp.host_hover_text(tip).clicked()
 }
 
 impl WordApp {

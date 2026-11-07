@@ -15,6 +15,8 @@
 //! whatever their animation setting.
 
 #[cfg(test)]
+use crate::theme::HostScrollExt as _;
+#[cfg(test)]
 use egui::MouseWheelSource;
 use egui::{Event, InputOptions, Modifiers, MouseWheelUnit, TouchPhase, Vec2};
 
@@ -440,7 +442,7 @@ mod tests {
             let mut scroll = ui.data(|d| d.get_temp::<CanvasScroll>(id)).unwrap_or_default();
             let zoom = ui.input(|i| scroll.zoom(i, &opts, animate));
             ui.data_mut(|d| d.insert_temp(id, scroll));
-            let out = egui::ScrollArea::vertical().show(ui, |ui| ui.allocate_space(egui::vec2(100.0, 5000.0)));
+            let out = egui::ScrollArea::vertical().host_show(ui, |ui| ui.allocate_space(egui::vec2(100.0, 5000.0)));
             seen = (out.state.clamped_offset().y, zoom);
         })
         .drop_without_applying_deltas();

@@ -246,6 +246,7 @@ pub fn show_alert(app: &mut WordApp, ctx: &egui::Context) {
     };
     let mut picked = None;
     egui::Window::new("Zotero")
+        .frame(crate::theme::dialog_frame(ctx))
         .id(egui::Id::unique("zotero-alert"))
         .collapsible(false)
         .resizable(false)

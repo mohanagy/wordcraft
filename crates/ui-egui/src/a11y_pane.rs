@@ -1,6 +1,7 @@
 //! The Accessibility pane (the checker's findings, grouped, each a jump and maybe a fix) and the
 //! Alt Text pane (the selected object's or table's alternative text).
 
+use crate::theme::HostScrollExt as _;
 use egui::Ui;
 use serde_json::{Value, json};
 use wordcraft_doc::Pos;
@@ -16,7 +17,7 @@ pub fn accessibility(app: &mut WordApp, ui: &mut Ui) {
         return;
     }
     let mut picked: Option<(Value, Option<Value>)> = None;
-    egui::ScrollArea::vertical().show(ui, |ui| {
+    egui::ScrollArea::vertical().host_show(ui, |ui| {
         for (kind, title) in [("error", "Errors ({n})"), ("warning", "Warnings ({n})"), ("tip", "Tips ({n})")] {
             let group: Vec<&Value> = issues.iter().filter(|i| i["kind"] == kind).collect();
             if group.is_empty() {

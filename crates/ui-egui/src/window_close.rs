@@ -3,6 +3,7 @@
 //! title-bar height and about 1.6× that wide, all of it clickable. It fills red with a white ✕
 //! while the pointer is over it and darker red while pressed. Escape closes dialogs as before.
 
+use crate::theme::HostHoverExt as _;
 use egui::{CornerRadius, Margin, Rect, Response, Sense, Stroke, TextStyle, Ui, UiBuilder, pos2, vec2};
 
 use crate::theme::Tokens;
@@ -35,7 +36,9 @@ pub(crate) fn window<'a>(ctx: &egui::Context, w: egui::Window<'a>) -> egui::Wind
     let style = ctx.global_style();
     let m = style.spacing.window_margin;
     let right = geometry(ctx).width as i8;
-    w.title_frame(egui::Frame::window(&style).inner_margin(Margin { right, ..m }))
+    #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
+    let w = w.frame(crate::theme::dialog_frame(ctx));
+    w.title_frame(crate::theme::dialog_frame(ctx).inner_margin(Margin { right, ..m }))
 }
 
 /// The box for a window whose outer rect is `window` (frame line included), with a title bar
@@ -58,7 +61,7 @@ pub(crate) fn show(ctx: &egui::Context, window: &Response, t: &Tokens) -> bool {
     let r = ui.interact(rect, id.with("hit"), Sense::CLICK | Sense::DRAG);
     let label = tl!("Close");
     r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
-    let r = r.on_hover_text(label);
+    let r = r.host_hover_text(label);
     let down = r.is_pointer_button_down_on() && r.contains_pointer();
     let hot = down || r.hovered();
     let painter = ctx.layer_painter(window.layer_id);

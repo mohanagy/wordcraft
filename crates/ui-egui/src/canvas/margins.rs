@@ -1,4 +1,5 @@
 use super::{Hash, Pos2, Rect, Sense, Ui, WordApp, json};
+use crate::theme::HostHoverExt as _;
 
 /// One edge of a page's text area on a ruler.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -76,7 +77,7 @@ pub(super) fn margin_handle(
     let cursor =
         if matches!(edge, MarginEdge::Left | MarginEdge::Right) { egui::CursorIcon::ResizeHorizontal } else { egui::CursorIcon::ResizeVertical };
     let r = ui.interact(zone, ui.scope_id().with(("ruler_margin", edge)), Sense::drag()).on_hover_cursor(cursor);
-    let r = if r.dragged() { r } else { r.on_hover_text(tl!(edge.label())) };
+    let r = if r.dragged() { r } else { r.host_hover_text(tl!(edge.label())) };
     if r.dragged()
         && let Some(pp) = r.interact_pointer_pos()
     {

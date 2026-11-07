@@ -1,4 +1,5 @@
 use super::{Color32, MeasureExt, Rect, Sense, Serialize, Stroke, Tokens, Ui, Value, WordApp, buttons, json, pos2, semibold, vec2};
+use crate::theme::HostScrollExt as _;
 
 // ---------------------------------------------------------------------------------------------
 // Drop Cap (#2601)
@@ -383,7 +384,7 @@ pub(super) fn columns_ui(app: &mut WordApp, ui: &mut Ui, f: &mut ColumnsForm) ->
     crate::rtl::horizontal_top(ui, |ui| {
         crate::rtl::vertical(ui, |ui| {
             let mut changed = None;
-            egui::ScrollArea::vertical().id_salt("columns_widths").max_height(130.0).show(ui, |ui| {
+            egui::ScrollArea::vertical().id_salt("columns_widths").max_height(130.0).host_show(ui, |ui| {
                 crate::rtl::grid(ui, egui::Grid::new("columns_grid").num_columns(3).spacing(vec2(12.0, 4.0)), |ui| {
                     ui.label(tl!("Col #:"));
                     ui.label(tl!("Width:"));

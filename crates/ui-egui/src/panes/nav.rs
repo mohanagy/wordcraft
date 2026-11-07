@@ -1,4 +1,5 @@
 use super::{Counters, Document, LevelSuffix, NumFormat, Path, Pos, StoryRef, Stroke, Tokens, Ui, WordApp, json, regular, semibold, vec2};
+use crate::theme::HostScrollExt as _;
 
 /// Draws the Navigation pane: search box and tabs, page list, find results and heading outline.
 pub(super) fn nav(app: &mut WordApp, ui: &mut Ui) {
@@ -37,7 +38,7 @@ pub(super) fn nav(app: &mut WordApp, ui: &mut Ui) {
         }
     });
     ui.separator();
-    egui::ScrollArea::vertical().show(ui, |ui| match app.ui.nav_tab.as_str() {
+    egui::ScrollArea::vertical().host_show(ui, |ui| match app.ui.nav_tab.as_str() {
         "pages" => {
             let l = app.session.layout();
             for (i, p) in l.pages.iter().enumerate() {

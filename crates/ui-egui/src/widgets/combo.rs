@@ -1,6 +1,8 @@
 use super::buttons::DROPDOWN;
 use super::tooltip::{keytip_badge, show_hint};
 use super::{Color32, CornerRadius, Rect, Response, Sense, Stroke, Tokens, Ui, icons, pos2, regular, vec2};
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 
 /// Word's standard colour grid (theme colours + tints, standard colours). Returns a picked hex.
 pub fn color_grid(ui: &mut Ui, theme: &[wordcraft_doc::Rgb]) -> Option<String> {
@@ -49,7 +51,7 @@ pub(crate) fn swatch(ui: &mut Ui, c: wordcraft_doc::Rgb) -> bool {
         Stroke::new(if resp.hovered() { 1.5 } else { 0.5 }, if resp.hovered() { t.accent } else { t.border_strong }),
         egui::StrokeKind::Inside,
     );
-    resp.on_hover_text(format!("#{}", c.hex())).clicked()
+    resp.host_hover_text(format!("#{}", c.hex())).clicked()
 }
 
 /// A ribbon-style text field with a dropdown list. Returns a chosen/typed value; Enter commits
@@ -569,7 +571,7 @@ fn list_rows(ui: &mut Ui, options: RowListOptions<'_, '_>) -> (Option<String>, f
         };
         area = area.vertical_scroll_offset(offset.max(0.0));
     }
-    let shown = area.show_rows(ui, row_h, n, |ui, range| {
+    let shown = area.host_show_rows(ui, row_h, n, |ui, range| {
         if let Some(v) = draw_rows(ui, RowDrawOptions { width, current, range, row, highlight, preview, row_height: row_h }) {
             out = Some(v);
         }

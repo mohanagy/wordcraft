@@ -3,6 +3,7 @@
 //! it now, then Assign / Remove / Reset All. Every change runs `tools.customizeKeyboard`, so
 //! agents get the same result without the dialog; the keys persist with the preferences.
 
+use crate::theme::HostScrollExt as _;
 use egui::{Sense, Ui, vec2};
 use serde::Serialize;
 use serde_json::json;
@@ -48,6 +49,9 @@ pub(crate) fn categories(app: &WordApp) -> Vec<String> {
     let mut other: Vec<String> = Vec::new();
     let mut tabs: Vec<&str> = Vec::new();
     for spec in app.session.registry.all() {
+        if app.ctx.as_ref().is_some_and(|ctx| !crate::theme::host_command_allowed(ctx, spec.id, &serde_json::Value::Null)) {
+            continue;
+        }
         let tab = spec.location.split(" › ").next().unwrap_or("");
         if crate::ribbon::TABS.contains(&tab) {
             if !tabs.contains(&tab) {
@@ -68,6 +72,7 @@ pub(crate) fn commands(app: &WordApp, category: &str) -> Vec<(&'static str, Stri
         .registry
         .all()
         .iter()
+        .filter(|s| app.ctx.as_ref().is_none_or(|ctx| crate::theme::host_command_allowed(ctx, s.id, &serde_json::Value::Null)))
         .filter(|s| category == ALL || s.location.split(" › ").next() == Some(category))
         .map(|s| (s.id, tl!(s.label).to_string()))
         .collect();
@@ -154,7 +159,7 @@ pub(crate) fn list(ui: &mut Ui, id: &str, size: egui::Vec2, rows: &[(String, Str
             !last.is_some_and(|(s, n, f)| s == key.0 && n == key.1 && f.saturating_add(1) >= frame)
         });
         let row_step = row_h + ui.spacing().item_spacing.y;
-        egui::ScrollArea::vertical().id_salt(id).auto_shrink([false, false]).show_rows(ui, row_h, rows.len(), |ui, range| {
+        egui::ScrollArea::vertical().id_salt(id).auto_shrink([false, false]).host_show_rows(ui, row_h, rows.len(), |ui, range| {
             if scroll_to && let Some(index) = rows.iter().position(|(value, _)| value == selected) {
                 let top = ui.max_rect().top() + (index as f32 - range.start as f32) * row_step;
                 ui.scroll_to_rect(egui::Rect::from_x_y_ranges(ui.max_rect().x_range(), top..=top + row_h), None);

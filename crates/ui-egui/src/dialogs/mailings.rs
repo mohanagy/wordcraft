@@ -1,5 +1,7 @@
 use super::chrome::buttons;
 use super::{Dialog, FilterOp, FilterRule, Sense, Serialize, SortKey, Tokens, Ui, Value, WordApp, json, vec2};
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 
 /// The address parts Match Fields lists, with their keys in `mailings.matchFields`' `address`.
 pub const ADDRESS_PARTS: [(&str, &str); 9] = [
@@ -282,14 +284,14 @@ pub(crate) fn recipient_list(
     let mut remove_row = None;
     let mut x_w = X_W;
     let mut focused = None;
-    egui::ScrollArea::horizontal().id_salt("recipients_h").max_width(720.0).show(ui, |ui| {
+    egui::ScrollArea::horizontal().id_salt("recipients_h").max_width(720.0).host_show(ui, |ui| {
         crate::rtl::vertical(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.allocate_exact_size(vec2(NUM_W, ROW_H - 4.0), Sense::hover());
                 for (i, f) in fields.iter_mut().enumerate() {
                     ui.add_sized([CELL_W, ROW_H - 4.0], egui::TextEdit::singleline(f).font(egui::TextStyle::Button).hint_text(tl!("Field name")))
                         .accessible_name(format!("{} {}", tl!("Field name"), i + 1));
-                    let x = ui.add_enabled(can_remove, egui::Button::new("×").small().min_size(vec2(X_W, X_W))).on_hover_text(tl!("Remove field"));
+                    let x = ui.add_enabled(can_remove, egui::Button::new("×").small().min_size(vec2(X_W, X_W))).host_hover_text(tl!("Remove field"));
                     x_w = x.rect.width();
                     if x.clicked() {
                         remove_field = Some(i);
@@ -297,7 +299,7 @@ pub(crate) fn recipient_list(
                 }
             });
             ui.separator();
-            egui::ScrollArea::vertical().id_salt("recipients_v").max_height(260.0).show_rows(ui, ROW_H, visible.len(), |ui, range| {
+            egui::ScrollArea::vertical().id_salt("recipients_v").max_height(260.0).host_show_rows(ui, ROW_H, visible.len(), |ui, range| {
                 for k in range {
                     let Some(&r) = visible.get(k) else { continue };
                     let Some(row) = rows.get_mut(r) else { continue };
@@ -326,7 +328,7 @@ pub(crate) fn recipient_list(
                             // Under the field's remove button.
                             ui.allocate_exact_size(vec2(x_w, X_W), Sense::hover());
                         }
-                        if ui.add(egui::Button::new("×").small().min_size(vec2(X_W, X_W))).on_hover_text(tl!("Remove recipient")).clicked() {
+                        if ui.add(egui::Button::new("×").small().min_size(vec2(X_W, X_W))).host_hover_text(tl!("Remove recipient")).clicked() {
                             remove_row = Some(r);
                         }
                     });
@@ -445,7 +447,7 @@ fn recipient_filter(ui: &mut Ui, fields: &[String], filter: &mut RecipientFilter
                 }
             });
             ui.add_enabled(r.op.has_value(), egui::TextEdit::singleline(&mut r.value).desired_width(130.0));
-            if ui.add(egui::Button::new("×").small()).on_hover_text(tl!("Remove condition")).clicked() {
+            if ui.add(egui::Button::new("×").small()).host_hover_text(tl!("Remove condition")).clicked() {
                 remove = Some(i);
             }
             ui.end_row();

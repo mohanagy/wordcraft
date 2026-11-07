@@ -2,6 +2,7 @@ use super::common::{BUILT_IN_LABELS, LEADERS, choice, heading, leader_char, samp
 use super::index::body_field;
 use super::shell::{Next, go};
 use super::{Dialog, FieldCode, RefsDialog, Serialize, StyleKind, Ui, Value, WordApp, buttons, json, vec2};
+use crate::theme::HostScrollExt as _;
 
 // ---------------------------------------------------------------------------------------------
 // Table of Contents
@@ -144,7 +145,7 @@ pub(super) fn toc_options_ui(app: &mut WordApp, ui: &mut Ui, f: &mut TocForm, wa
     ui.label(tl!("Other styles and their TOC level:"));
     // A solid scroll bar takes its own room beside the list instead of floating over the level boxes.
     ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
-    egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(180.0).host_show(ui, |ui| {
         crate::rtl::grid(ui, egui::Grid::new("toc_styles").num_columns(2).spacing(vec2(10.0, 3.0)), |ui| {
             for (name, level) in f.style_levels.iter_mut() {
                 // Built-in styles read in the interface language; the document keeps the English name.
@@ -181,7 +182,7 @@ pub(super) fn toc_options_ui(app: &mut WordApp, ui: &mut Ui, f: &mut TocForm, wa
 /// comes back here when it closes.
 pub(super) fn toc_styles_ui(app: &mut WordApp, ui: &mut Ui, f: &mut TocForm, level: &mut u8) -> Next {
     ui.label(tl!("Styles:"));
-    egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(200.0).host_show(ui, |ui| {
         for l in 1..=9u8 {
             let name = app.session.doc.styles.get(&format!("TOC{l}")).map(|s| s.name.clone()).unwrap_or_else(|| format!("TOC {l}"));
             ui.selectable_value(level, l, name);

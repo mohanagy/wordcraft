@@ -4,6 +4,8 @@
 //! goes into its pane's function. Settings agents can change too go through `file.options`; the
 //! rest live in [`crate::UiState`] (saved in `ui.json`).
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use std::cell::Cell;
 
 use egui::{RichText, Ui, vec2};
@@ -139,12 +141,19 @@ pub fn page(app: &mut WordApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     ui.label(RichText::new(tl!("Options")).font(semibold(26.0)));
     ui.add_space(16.0);
-    let current = if PANES.contains(&app.ui.options_pane.as_str()) { app.ui.options_pane.clone() } else { "general".to_string() };
+    let current = if PANES.contains(&app.ui.options_pane.as_str()) && !(crate::theme::HOST_EMBEDDED && app.ui.options_pane == "agents") {
+        app.ui.options_pane.clone()
+    } else {
+        "general".to_string()
+    };
     let rtl = crate::rtl::on();
     let body = |ui: &mut Ui| {
         crate::rtl::vertical(ui, |ui| {
             ui.set_width(170.0);
             for id in PANES {
+                if crate::theme::HOST_EMBEDDED && id == "agents" {
+                    continue;
+                }
                 let label = tl!(pane_label(id));
                 let active = current == id;
                 let (r, resp) = ui.allocate_exact_size(vec2(170.0, 30.0), egui::Sense::click());
@@ -181,6 +190,7 @@ pub fn page(app: &mut WordApp, ui: &mut Ui) {
                 "language" => language(app, ui),
                 "accessibility" => accessibility(app, ui),
                 "advanced" => advanced(app, ui),
+                #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
                 "agents" => agents(ui),
                 _ => general(app, ui),
             }
@@ -223,13 +233,14 @@ fn flag(app: &mut WordApp, ui: &mut Ui, label: &str, key: &str, value: bool) {
 /// default apps; the Start screen; and personalization such as user name and initials.
 fn general(app: &mut WordApp, ui: &mut Ui) {
     section(ui, "Interface");
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
     theme_picker(app, ui);
     interface_size_picker(app, ui);
     ui.checkbox(&mut app.ui.mini_toolbar, tl!("Show the mini toolbar when text is selected"));
     let mut dark_page = app.session.view.dark_mode;
     if ui
         .checkbox(&mut dark_page, tl!("Dark page (white text on black)"))
-        .on_hover_text(tl!("Show documents with their colours inverted, like View › Switch Modes. Saving, printing and PDFs are unchanged."))
+        .host_hover_text(tl!("Show documents with their colours inverted, like View › Switch Modes. Saving, printing and PDFs are unchanged."))
         .changed()
     {
         let _ = app.run("view.darkMode", json!({"value": dark_page}));
@@ -242,7 +253,7 @@ fn general(app: &mut WordApp, ui: &mut Ui) {
     let mut start = app.ui.start_screen;
     if ui
         .checkbox(&mut start, crate::display_text(tl!("Show the Start screen when WordCraft starts")).as_ref())
-        .on_hover_text(
+        .host_hover_text(
             crate::display_text(tl!(
                 "On: WordCraft opens on File › Home, with a blank document, the templates and your recent documents. Off: it opens a blank document."
             ))
@@ -450,7 +461,7 @@ fn custom_dictionary(app: &mut WordApp, ui: &mut Ui) {
     if words.is_empty() {
         note(ui, "No words yet. Add to Dictionary on a misspelled word puts it here.");
     }
-    egui::ScrollArea::vertical().id_salt("options_dictionary").max_height(180.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().id_salt("options_dictionary").max_height(180.0).host_show(ui, |ui| {
         for w in &words {
             ui.horizontal(|ui| {
                 ui.allocate_ui_with_layout(vec2(220.0, 20.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -491,7 +502,7 @@ fn save(app: &mut WordApp, ui: &mut Ui) {
         })
         .inner;
     if browser {
-        r.on_disabled_hover_text(crate::AutoSaveBlock::Browser.reason());
+        r.host_disabled_hover_text(crate::AutoSaveBlock::Browser.reason());
     } else if r.changed() {
         app.autosave = autosave;
         app.session.autosave = autosave;
@@ -579,7 +590,7 @@ fn advanced(app: &mut WordApp, ui: &mut Ui) {
     let mut guides = app.ui.alignment_guides;
     if ui
         .checkbox(&mut guides, tl!("Show alignment guides when moving pictures and shapes"))
-        .on_hover_text(tl!("Moved objects snap to the page's edges and centre, the margins and other objects. Hold Alt to move freely."))
+        .host_hover_text(tl!("Moved objects snap to the page's edges and centre, the margins and other objects. Hold Alt to move freely."))
         .changed()
     {
         let _ = app.run("ui.alignmentGuides", json!({"value": guides}));
@@ -651,7 +662,7 @@ fn advanced(app: &mut WordApp, ui: &mut Ui) {
     let mut caret = app.ui.caret_animation;
     if ui
         .checkbox(&mut caret, tl!("Animate the caret (it glides and fades)"))
-        .on_hover_text(tl!(
+        .host_hover_text(tl!(
             "On: the caret glides to its new place when you type or use the arrow keys, and its blink fades. Off: it jumps and blinks on and off."
         ))
         .changed()
@@ -710,12 +721,14 @@ fn templates_folder(app: &mut WordApp, ui: &mut Ui) {
     note(ui, "File › New lists the .dotx and .dotm templates here under Personal; Save as Word Template starts here.");
 }
 
+#[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
 fn agents(ui: &mut Ui) {
     section(ui, "Agents");
     ui.label(tl!("Every command is available to scripts and AI agents: run `wordcraft-cli mcp` for an MCP server, or start the app with `--control <port>` for the JSON control channel."));
 }
 
 /// Interface theme: Light, Dark, or follow the system's appearance (#115).
+#[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
 fn theme_picker(app: &mut WordApp, ui: &mut Ui) {
     use crate::theme::Appearance;
     ui.horizontal(|ui| {
@@ -894,7 +907,7 @@ fn default_app_button(app: &mut WordApp, ui: &mut Ui) {
         } else {
             crate::display_text(tl!("Opens .docx, .doc, .rtf and .odt files and Word templates with WordCraft from now on.")).into_owned()
         };
-        if ui.button(crate::display_text(tl!("Make WordCraft the default for Word documents…")).as_ref()).on_hover_text(hint).clicked() {
+        if ui.button(crate::display_text(tl!("Make WordCraft the default for Word documents…")).as_ref()).host_hover_text(hint).clicked() {
             // Straight to the hook, not through `run`: only a click may change system defaults.
             let _ = app.make_default_app();
         }

@@ -1,4 +1,6 @@
 use super::{Stroke, Tokens, Ui, Value, WordApp, json, regular};
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 
 /// Items collected by Copy and Cut, newest first; clicking one pastes it at the caret.
 pub(super) fn clipboard(app: &mut WordApp, ui: &mut Ui) {
@@ -18,7 +20,7 @@ pub(super) fn clipboard(app: &mut WordApp, ui: &mut Ui) {
     ui.label(egui::RichText::new(tl!(hint)).small().weak());
     ui.separator();
     let t = Tokens::get(ui.ctx());
-    egui::ScrollArea::vertical().show(ui, |ui| {
+    egui::ScrollArea::vertical().host_show(ui, |ui| {
         for (i, preview) in items.iter().enumerate() {
             egui::Frame::NONE.fill(t.input).stroke(Stroke::new(1.0, t.border)).corner_radius(6).inner_margin(8).show(ui, |ui| {
                 ui.set_width(ui.available_width());
@@ -27,7 +29,7 @@ pub(super) fn clipboard(app: &mut WordApp, ui: &mut Ui) {
                     egui::text::LayoutJob::single_section(text, egui::TextFormat { font_id: regular(12.5), color: t.text, ..Default::default() });
                 job.wrap.max_width = ui.available_width();
                 job.wrap.max_rows = 3;
-                if ui.add(egui::Button::new(job).frame(false)).on_hover_text(tl!("Paste")).clicked() {
+                if ui.add(egui::Button::new(job).frame(false)).host_hover_text(tl!("Paste")).clicked() {
                     let _ = app.run("edit.pasteClipboardItem", json!({"index": i}));
                     app.canvas.want_focus = true;
                 }
@@ -83,7 +85,7 @@ pub(super) fn styles(app: &mut WordApp, ui: &mut Ui) {
         .map(|s| (s.id.clone(), crate::i18n::style_name(s), s.kind == wordcraft_doc::StyleKind::Character, s.builtin))
         .collect();
     list.sort_by_key(|s| s.1.to_lowercase());
-    egui::ScrollArea::vertical().show(ui, |ui| {
+    egui::ScrollArea::vertical().host_show(ui, |ui| {
         for (id, name, is_char, builtin) in list {
             ui.horizontal(|ui| {
                 let r = ui.selectable_label(id == cur, &name);

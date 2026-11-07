@@ -117,6 +117,7 @@ pub(crate) fn show(app: &mut WordApp, ctx: &egui::Context) {
     if app.updates_rt.manual_window_open {
         let mut open = true;
         egui::Window::new(tl!("Check for Updates"))
+            .frame(crate::theme::dialog_frame(ctx))
             .open(&mut open)
             .resizable(false)
             .collapsible(false)

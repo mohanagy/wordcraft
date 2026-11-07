@@ -1,5 +1,7 @@
 use super::chrome::buttons;
 use super::{Sense, Tokens, Ui, WordApp, json, vec2};
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 
 /// The innermost bookmark around the caret, which the Bookmark dialog opens on (as Word does);
 /// empty when the caret is in none.
@@ -38,7 +40,7 @@ pub(super) fn bookmark(app: &mut WordApp, ui: &mut Ui, name: &mut String, by_loc
             egui::Frame::NONE.stroke(egui::Stroke::new(1.0, t.border)).inner_margin(4).show(ui, |ui| {
                 ui.set_width(232.0);
                 ui.set_height(150.0);
-                egui::ScrollArea::vertical().id_salt("bookmark_list").max_height(150.0).auto_shrink([false, false]).show(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("bookmark_list").max_height(150.0).auto_shrink([false, false]).host_show(ui, |ui| {
                     if marks.is_empty() {
                         // #1904: a blank box says nothing; reuse the Field dialog's wording.
                         ui.label(egui::RichText::new(tl!("The document has no bookmarks yet.")).small().color(t.text_dim));
@@ -116,7 +118,7 @@ pub(super) fn icons_body(app: &mut WordApp, ui: &mut Ui, query: &mut String, cat
     ui.add_space(4.0);
     let hits = icon_lib::search(query, Category::parse(category));
     let mut insert = false;
-    egui::ScrollArea::vertical().max_height(300.0).min_scrolled_height(300.0).auto_shrink([true, false]).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(300.0).min_scrolled_height(300.0).auto_shrink([true, false]).host_show(ui, |ui| {
         if hits.is_empty() {
             ui.label(egui::RichText::new(tl!("No icons match your search.")).color(t.text_dim));
         }
@@ -135,7 +137,7 @@ pub(super) fn icons_body(app: &mut WordApp, ui: &mut Ui, query: &mut String, cat
                 let edge = if on { egui::Stroke::new(1.5, t.accent) } else { egui::Stroke::new(1.0, t.border) };
                 ui.painter().rect(rect, 4.0, fill, edge, egui::StrokeKind::Inside);
                 crate::icons::library(ui.painter(), rect.shrink(12.0), icon, t.text);
-                let resp = resp.on_hover_text(icon.name);
+                let resp = resp.host_hover_text(icon.name);
                 if resp.clicked() {
                     *selected = icon.id.to_string();
                 }
@@ -215,7 +217,7 @@ pub(super) fn macros(app: &mut WordApp, ui: &mut Ui, name: &mut String) -> bool 
             egui::Frame::NONE.stroke(egui::Stroke::new(1.0, t.border)).inner_margin(4).show(ui, |ui| {
                 ui.set_width(232.0);
                 ui.set_height(150.0);
-                egui::ScrollArea::vertical().id_salt("macro_list").max_height(150.0).auto_shrink([false, false]).show(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("macro_list").max_height(150.0).auto_shrink([false, false]).host_show(ui, |ui| {
                     if names.is_empty() {
                         ui.label(egui::RichText::new(tl!("There are no macros yet. Record one to add it here.")).small().color(t.text_dim));
                     }

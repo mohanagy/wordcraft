@@ -4,6 +4,8 @@
 //! result without the UI. The picker is shown through [`crate::dialogs_insert::InsertDialog`];
 //! the pane through [`crate::panes`].
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use egui::{Color32, Painter, Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -227,7 +229,7 @@ pub fn picker_ui(app: &mut WordApp, ui: &mut Ui, f: &mut SmartArtForm) -> bool {
                             t.text,
                         );
                     }
-                    let resp = resp.on_hover_text(label);
+                    let resp = resp.host_hover_text(label);
                     if resp.clicked() {
                         f.layout = layout;
                     }
@@ -359,7 +361,7 @@ pub fn text_pane(app: &mut WordApp, ui: &mut Ui) {
     let want_focus: Option<usize> = ui.data_mut(|d| d.remove_temp(focus_id));
     let mut typed = false;
     app.smart_art_row_focused = false;
-    egui::ScrollArea::vertical().id_salt("smart_art_items").max_height((ui.available_height() - 40.0).max(60.0)).show(ui, |ui| {
+    egui::ScrollArea::vertical().id_salt("smart_art_items").max_height((ui.available_height() - 40.0).max(60.0)).host_show(ui, |ui| {
         for (i, it) in g.items.iter().enumerate() {
             ui.horizontal(|ui| {
                 ui.add_space(f32::from(it.level) * 16.0);

@@ -6,6 +6,7 @@
 //! row's column widths (`widths`). A paragraph's indents and tabs in a cell are measured from the
 //! cell's text area (`text_area`).
 
+use crate::theme::HostHoverExt as _;
 use egui::{Rect, Sense, Stroke, Ui, pos2, vec2};
 use wordcraft_layout::{DocLayout, Placed};
 
@@ -58,7 +59,7 @@ fn grip(app: &mut WordApp, ui: &Ui, layout: &DocLayout, zone: Rect, column: bool
     };
     let r = ui.interact(zone, ui.scope_id().with((name, i)), Sense::drag()).on_hover_cursor(cursor);
     r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Splitter, true, label));
-    let r = if r.dragged() { r } else { r.on_hover_text(label) };
+    let r = if r.dragged() { r } else { r.host_hover_text(label) };
     if r.drag_started() {
         crate::table_resize::grab(app, layout, at.0, at.1, at.2);
     }

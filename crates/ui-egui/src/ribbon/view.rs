@@ -75,6 +75,7 @@ pub(super) fn view(app: &mut WordApp, ui: &mut Ui) {
     });
     group(ui, "Dark Mode", None, app, |ui, app| {
         big(ui, app, "darkMode", "Switch\nModes", "view.darkMode", json!({}), false);
+        #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
         menu_button(
             ui,
             app,

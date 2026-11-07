@@ -1,5 +1,7 @@
 //! Language-aware proofing task pane, laid out from black-box observation of Word on Windows.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use egui::{Align, Align2, Sense, Stroke, Ui, vec2};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -92,7 +94,7 @@ impl SpellingForm {
 pub fn show(app: &mut WordApp, ui: &mut Ui) {
     let Some(mut form) = app.spelling_review.take() else { return };
     egui::Frame::NONE.inner_margin(egui::Margin { left: 4, right: 16, top: 0, bottom: 0 }).show(ui, |ui| {
-        egui::ScrollArea::vertical().show(ui, |ui| body(app, ui, &mut form));
+        egui::ScrollArea::vertical().host_show(ui, |ui| body(app, ui, &mut form));
     });
     app.spelling_review = Some(form);
 }
@@ -121,7 +123,7 @@ fn context(ui: &mut Ui, app: &mut WordApp, form: &mut SpellingForm, spelling: bo
             let (rect, response) = ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());
             response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Read Aloud")));
             crate::icons::paint(ui.painter(), rect.shrink(4.0), "readAloud", t.icon, t.accent);
-            if response.on_hover_text(tl!("Read Aloud")).clicked() {
+            if response.host_hover_text(tl!("Read Aloud")).clicked() {
                 if form.current(app) {
                     if let Err(e) = app.run("review.readAloud", json!({})) {
                         form.message = e;
@@ -146,7 +148,7 @@ fn body(app: &mut WordApp, ui: &mut Ui, form: &mut SpellingForm) {
     }
     let spelling = form.issue.get("kind").and_then(Value::as_str) == Some("spelling");
     ui.label(egui::RichText::new(tl!(if spelling { "Spelling" } else { "Grammar" })).font(regular(14.0)))
-        .on_hover_text(form.issue.get("lang").and_then(Value::as_str).unwrap_or(""));
+        .host_hover_text(form.issue.get("lang").and_then(Value::as_str).unwrap_or(""));
     let message = if spelling { tl!("Not in Dictionary") } else { tl!(form.issue.get("message").and_then(Value::as_str).unwrap_or("")) };
     ui.label(egui::RichText::new(message).font(regular(11.0)).color(t.text_dim));
     ui.add_space(8.0);
@@ -161,7 +163,7 @@ fn body(app: &mut WordApp, ui: &mut Ui, form: &mut SpellingForm) {
     } else {
         egui::Frame::NONE.fill(t.input).stroke(Stroke::new(1.0, t.input_border)).corner_radius(2.0).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
-            egui::ScrollArea::vertical().id_salt("proofing_suggestions").max_height(210.0).show(ui, |ui| {
+            egui::ScrollArea::vertical().id_salt("proofing_suggestions").max_height(210.0).host_show(ui, |ui| {
                 for (index, suggestion) in suggestions.iter().enumerate() {
                     ui.push_id(index, |ui| {
                         if index > 0 {
@@ -208,7 +210,7 @@ fn body(app: &mut WordApp, ui: &mut Ui, form: &mut SpellingForm) {
                                 }
                             })
                             .response
-                            .on_hover_text(tl!("More options"));
+                            .host_hover_text(tl!("More options"));
                         });
                     });
                 }

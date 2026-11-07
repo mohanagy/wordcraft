@@ -1,6 +1,7 @@
 use super::common::{mi, mi_icon, stack};
 use super::language::mi_check;
 use super::{Ui, WordApp, big, group, json, menu_button, small};
+use crate::theme::HostHoverExt as _;
 
 /// The basic shapes of Insert › Shapes: tooltip and `insert.shape` kind.
 pub(super) const SHAPE_TILES: [(&str, &str); 9] = [
@@ -34,7 +35,7 @@ pub(super) fn shape_gallery(ui: &mut Ui, app: &mut WordApp) {
                     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), name));
                     crate::widgets::bg(ui, r, &resp, false, &t);
                     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(24.0, 24.0)), &format!("shape.{kind}"), t.icon, t.accent);
-                    if resp.on_hover_text(name).clicked() {
+                    if resp.host_hover_text(name).clicked() {
                         crate::widgets::run_from_ribbon(app, "insert.shape", json!({"kind": kind}));
                         ui.close();
                     }
@@ -210,7 +211,7 @@ pub(super) fn insert(app: &mut WordApp, ui: &mut Ui) {
             crate::rtl::grid(ui, egui::Grid::new("syms"), |ui| {
                 for (i, (c, font)) in items.iter().enumerate() {
                     let b = ui.button(egui::RichText::new(c).size(16.0));
-                    let b = if font.is_empty() { b } else { b.on_hover_text(font) };
+                    let b = if font.is_empty() { b } else { b.host_hover_text(font) };
                     if b.clicked() {
                         let params = if font.is_empty() { json!({"char": c}) } else { json!({"char": c, "font": font}) };
                         if app.run("insert.symbol", params).is_ok() {

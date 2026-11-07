@@ -1,4 +1,5 @@
 use super::{BTreeMap, StoryRef, Stroke, Tokens, Ui, Value, WordApp, json, regular, semibold};
+use crate::theme::HostScrollExt as _;
 
 /// Draws the Comments pane: New Comment and scrollable comment and reply cards with edit, go-to,
 /// reply, resolve or reopen, and delete actions.
@@ -11,7 +12,7 @@ pub(super) fn comments(app: &mut WordApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     // Comment ids are the document's own; another window's document has the same ones.
     let document = app.session.document_id();
-    egui::ScrollArea::vertical().show(ui, |ui| {
+    egui::ScrollArea::vertical().host_show(ui, |ui| {
         for c in list.as_array().cloned().unwrap_or_default() {
             let id = c.get("id").and_then(Value::as_u64).unwrap_or(0);
             let reply = c.get("parent").is_some_and(|p| !p.is_null());
@@ -160,7 +161,7 @@ fn capped_field(ui: &mut Ui, scroll_id: egui::Id, font: Option<&egui::FontId>, e
     let font = font.cloned().unwrap_or_else(|| egui::FontSelection::Default.resolve(ui.style()));
     let row = ui.fonts_mut(|f| f.row_height(&font));
     let max = row * COMMENT_ROWS as f32 + FIELD_FRAME;
-    egui::ScrollArea::vertical().id_salt(scroll_id).max_height(max).auto_shrink([false, true]).show(ui, |ui| ui.add(edit)).inner
+    egui::ScrollArea::vertical().id_salt(scroll_id).max_height(max).auto_shrink([false, true]).host_show(ui, |ui| ui.add(edit)).inner
 }
 
 /// A comment field's widget id, per document: egui's own state for the field (its cursor, undo

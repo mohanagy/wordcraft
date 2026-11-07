@@ -2,6 +2,7 @@ use super::arrange::{align_menu, group_menu, rotate_menu, rotation_field, wrap_m
 use super::common::{esc_cancelled, mi, stack};
 use super::shape::alt_text_group;
 use super::{MeasureExt, Target, Ui, WordApp, big, group, json, menu_button, small};
+use crate::theme::HostHoverExt as _;
 
 /// Draws the Picture Format tab's Adjust, Picture Styles, Accessibility (Alt Text), Arrange and
 /// Size groups.
@@ -149,7 +150,7 @@ pub(super) fn picture_format(app: &mut WordApp, ui: &mut Ui) {
                         .clamp_existing_to_range(false)
                         .measure(unit)
                         .max_decimals(2);
-                    let r = ui.add(field.update_while_editing(false)).labelled_by(name.id).on_hover_text(tl!(
+                    let r = ui.add(field.update_while_editing(false)).labelled_by(name.id).host_hover_text(tl!(
                         "Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions."
                     ));
                     // While typing, the field reports each keystroke as a change; only a new
@@ -184,7 +185,7 @@ pub(super) fn picture_format(app: &mut WordApp, ui: &mut Ui) {
                         let _ = app.run("picture.crop", json!({"left": c[0], "top": c[1], "right": c[2], "bottom": c[3]}));
                     }
                 }
-                if ui.button(egui::RichText::new(tl!("Reset")).small()).on_hover_text(tl!("Reset Crop")).clicked() {
+                if ui.button(egui::RichText::new(tl!("Reset")).small()).host_hover_text(tl!("Reset Crop")).clicked() {
                     let _ = app.run("picture.crop", json!({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}));
                 }
             });

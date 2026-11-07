@@ -309,6 +309,7 @@ fn controls(tab: &str) -> Vec<Control> {
             c("Insert Endnote", "references.endnote"),
             c("Next Footnote", "references.nextFootnote"),
             c("Show Notes", "references.notes"),
+            #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
             c("Researcher", "references.researcher"),
             c("Insert Citation", "references.citation"),
             c("Manage Sources", "references.sources"),

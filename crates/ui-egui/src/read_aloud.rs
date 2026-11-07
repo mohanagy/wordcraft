@@ -5,6 +5,7 @@
 //! While reading, the caret follows the sentence being spoken (so stopping leaves it where
 //! reading stopped) and the sentence is highlighted on the page.
 
+use crate::theme::HostHoverExt as _;
 use egui::{Color32, Rect, Sense, Ui, vec2};
 use serde_json::json;
 use wordcraft_engine::speech::{MAX_RATE, MIN_RATE, State};
@@ -74,6 +75,7 @@ pub fn show(app: &mut WordApp, ctx: &egui::Context) {
     let mut run: Option<(&str, serde_json::Value)> = None;
     let right_top = app.canvas.canvas_rect.map_or(ctx.content_rect().right_top() + vec2(-24.0, 160.0), |r| r.right_top() + vec2(-24.0, 16.0));
     let window = egui::Window::new(tl!("Read Aloud"))
+        .frame(crate::theme::dialog_frame(ctx))
         .id(egui::Id::unique("read-aloud-player"))
         .collapsible(false)
         .resizable(false)
@@ -129,14 +131,14 @@ pub fn show(app: &mut WordApp, ctx: &egui::Context) {
                     run = Some(("readAloud.speed", json!({"value": rate})));
                 }
             }
-            if ui.small_button("1×").on_hover_text(tl!("Normal speed")).clicked() {
+            if ui.small_button("1×").host_hover_text(tl!("Normal speed")).clicked() {
                 run = Some(("readAloud.speed", json!({"value": 1.0})));
             }
         });
         let mut skip = app.session.read_aloud.skip_citations;
         if ui
             .checkbox(&mut skip, tl!("Skip citations & bibliography"))
-            .on_hover_text(tl!("Don't read Zotero, Mendeley or EndNote citations and bibliographies"))
+            .host_hover_text(tl!("Don't read Zotero, Mendeley or EndNote citations and bibliographies"))
             .changed()
         {
             run = Some(("readAloud.skipCitations", json!({"value": skip})));
@@ -161,7 +163,7 @@ pub fn show(app: &mut WordApp, ctx: &egui::Context) {
 /// An icon button; returns whether it was clicked.
 fn button(ui: &mut Ui, t: &Tokens, icon: &str, tip: &str, enabled: bool) -> bool {
     let (rect, resp) = ui.allocate_exact_size(vec2(30.0, 30.0), if enabled { Sense::click() } else { Sense::hover() });
-    let resp = resp.on_hover_text(tip);
+    let resp = resp.host_hover_text(tip);
     if enabled && resp.hovered() {
         ui.painter().rect_filled(rect, 4.0, if resp.is_pointer_button_down_on() { t.pressed } else { t.hover });
     }

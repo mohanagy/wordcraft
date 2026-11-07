@@ -21,7 +21,7 @@ pub const LABEL_LINE_H: f32 = 14.0;
 /// Whether a command exists and is enabled.
 pub fn enabled(app: &WordApp, id: &str) -> bool {
     #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
-    if app.ctx.as_ref().is_some_and(|ctx| !crate::embedded::command_allowed(ctx, id, &serde_json::Value::Null)) {
+    if app.ctx.as_ref().is_some_and(|ctx| !crate::theme::host_command_allowed(ctx, id, &serde_json::Value::Null)) {
         return false;
     }
     // No document open (#1129): only what opens one, Help and the settings.

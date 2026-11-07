@@ -452,7 +452,10 @@ pub fn show(app: &mut WordApp, ctx: &egui::Context) {
         ctx.data_mut(|m| m.insert_temp(open_flag_id(), false));
         return;
     };
-    let resp = egui::Modal::new(Id::unique("wordcraft.colorsDialog")).show(ctx, |ui| body(ui, &mut d));
+    let resp = egui::Modal::new(Id::unique("wordcraft.colorsDialog"))
+        .frame(crate::theme::modal_frame(ctx))
+        .backdrop_color(crate::theme::surface(ctx, "page_shadow", egui::Color32::from_black_alpha(100)))
+        .show(ctx, |ui| body(ui, &mut d));
     let mut done = resp.inner;
     if done.is_none() && resp.should_close() {
         done = Some(false);

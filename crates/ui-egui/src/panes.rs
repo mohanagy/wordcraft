@@ -4,6 +4,7 @@
 //! around the document, with their title bars, menus and resize edges; the session's view flags say
 //! which are open.
 
+use crate::theme::HostScrollExt as _;
 use std::collections::BTreeMap;
 
 use craft_ui::panes::{Edge, PaneContent, PaneHost, PaneLabels, PaneRequest, PaneState, Place, SidePolicy};
@@ -166,7 +167,7 @@ impl PaneContent<Pane> for Content<'_> {
             Pane::Accessibility => crate::a11y_pane::accessibility(app, ui),
             Pane::AltText => crate::a11y_pane::alt_text(app, ui),
             Pane::FormatShape => {
-                egui::ScrollArea::vertical().show(ui, |ui| crate::format_shape::pane(app, ui));
+                egui::ScrollArea::vertical().host_show(ui, |ui| crate::format_shape::pane(app, ui));
             }
             Pane::RestrictEditing => crate::dialogs_review::restrict_pane(app, ui),
             Pane::Proofing => crate::proofing_pane::show(app, ui),
@@ -227,7 +228,7 @@ mod navigation_tests {
                 let result = egui::Panel::left("navigation_test")
                     .default_size(width)
                     .resizable(true)
-                    .show(ui, |ui| egui::ScrollArea::vertical().show(ui, |ui| nav_heading(ui, level, text, true, None).1).inner);
+                    .show(ui, |ui| egui::ScrollArea::vertical().host_show(ui, |ui| nav_heading(ui, level, text, true, None).1).inner);
                 panel_rect = result.response.rect;
                 heading_rect = result.inner.rect;
             });

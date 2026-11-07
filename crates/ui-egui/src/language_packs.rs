@@ -6,6 +6,8 @@
 //! Refresh is their consent: it turns on the font store's downloading (there is no second
 //! prompt, R6.3). A click the control channel made never does.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -348,7 +350,7 @@ pub(crate) fn bar(app: &mut WordApp, ui: &mut Ui) {
                     }
                     None => {
                         let label = crate::i18n::fmt(tl!("Install ({size})"), &[("size", &size_text(pack.size))]);
-                        if ui.add(crate::widgets::primary_button(ui, label)).on_hover_text(licence_hover(&pack)).clicked() {
+                        if ui.add(crate::widgets::primary_button(ui, label)).host_hover_text(licence_hover(&pack)).clicked() {
                             start_install(app, &ui.ctx().clone(), &pack);
                         }
                     }
@@ -408,7 +410,7 @@ fn unlisted_bar(app: &mut WordApp, ui: &mut Ui, tag: &str) {
                     if packs::backend().is_some_and(|b| !b.network_on()) {
                         hover.push(tl!("Installing turns on downloading of fonts and Language packs from GitHub.").to_string());
                     }
-                    if ui.add(crate::widgets::primary_button(ui, tl!("Install").to_string())).on_hover_text(hover.join("\n")).clicked() {
+                    if ui.add(crate::widgets::primary_button(ui, tl!("Install").to_string())).host_hover_text(hover.join("\n")).clicked() {
                         start_get(app, &ui.ctx().clone(), tag);
                     }
                 }
@@ -571,7 +573,7 @@ pub(crate) fn your_languages_section(app: &mut WordApp, ui: &mut Ui) {
     // As wide as the window leaves room for (the rows scroll sideways in a narrow one).
     let room = (ui.ctx().content_rect().right() - ui.cursor().min.x - 16.0).clamp(200.0, 760.0);
     let narrow = room < 660.0;
-    egui::ScrollArea::both().id_salt("options_your_languages").max_width(room).max_height(300.0).auto_shrink([false, true]).show(ui, |ui| {
+    egui::ScrollArea::both().id_salt("options_your_languages").max_width(room).max_height(300.0).auto_shrink([false, true]).host_show(ui, |ui| {
         crate::rtl::grid(
             ui,
             egui::Grid::new("options_your_languages_grid").num_columns(if narrow { 2 } else { 3 }).spacing(vec2(16.0, 8.0)).striped(true),
@@ -582,7 +584,7 @@ pub(crate) fn your_languages_section(app: &mut WordApp, ui: &mut Ui) {
                             if !row.default
                                 && ui
                                     .small_button(tl!("Set as default"))
-                                    .on_hover_text(tl!("New blank documents are written in this language"))
+                                    .host_hover_text(tl!("New blank documents are written in this language"))
                                     .clicked()
                             {
                                 default = Some(row_tag(row));
@@ -647,7 +649,7 @@ pub(crate) fn your_languages_section(app: &mut WordApp, ui: &mut Ui) {
                                     } else {
                                         crate::i18n::fmt(tl!("Install spelling ({size})"), &[("size", &size)])
                                     };
-                                    if ui.button(label).on_hover_text(licence_hover(pack)).clicked() {
+                                    if ui.button(label).host_hover_text(licence_hover(pack)).clicked() {
                                         install = Some(pack.clone());
                                     }
                                 }
@@ -748,6 +750,7 @@ pub(crate) fn add_language_window(app: &mut WordApp, ctx: &egui::Context) {
     let t = Tokens::get(ctx);
     let mut open = true;
     egui::Window::new(tl!("Add a language"))
+        .frame(crate::theme::dialog_frame(ctx))
         .open(&mut open)
         .collapsible(false)
         .auto_sized()
@@ -771,7 +774,7 @@ pub(crate) fn add_language_window(app: &mut WordApp, ctx: &egui::Context) {
                     if packs::fetching() {
                         ui.spinner();
                         ui.label(RichText::new(tl!("Getting the list of languages…")).small());
-                    } else if ui.button(tl!("Refresh")).on_hover_text(tl!("Get the list of languages again")).clicked() {
+                    } else if ui.button(tl!("Refresh")).host_hover_text(tl!("Get the list of languages again")).clicked() {
                         start_fetch(app, &ui.ctx().clone());
                     }
                 });
@@ -785,7 +788,7 @@ pub(crate) fn add_language_window(app: &mut WordApp, ctx: &egui::Context) {
                     ui.label(RichText::new(text).weak());
                 }
                 let mut install = None;
-                egui::ScrollArea::both().id_salt("add_language_list").max_height(340.0).auto_shrink([true, true]).show(ui, |ui| {
+                egui::ScrollArea::both().id_salt("add_language_list").max_height(340.0).auto_shrink([true, true]).host_show(ui, |ui| {
                     crate::rtl::grid(ui, egui::Grid::new("add_language_grid").num_columns(4).spacing(vec2(14.0, 8.0)).striped(true), |ui| {
                         for (name, pack) in &list {
                             ui.vertical(|ui| {
@@ -799,11 +802,11 @@ pub(crate) fn add_language_window(app: &mut WordApp, ctx: &egui::Context) {
                             ui.vertical(|ui| {
                                 ui.set_width(150.0);
                                 let licence = shown(&pack.licence, 300);
-                                ui.add(egui::Label::new(RichText::new(licence.as_str()).small()).truncate()).on_hover_text(licence_hover(pack));
+                                ui.add(egui::Label::new(RichText::new(licence.as_str()).small()).truncate()).host_hover_text(licence_hover(pack));
                                 let source = pack.source_link();
                                 if !source.is_empty() {
                                     #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
-                                    ui.hyperlink_to(tl!("Source"), source).on_hover_text(shown(source, 300));
+                                    ui.hyperlink_to(tl!("Source"), source).host_hover_text(shown(source, 300));
                                     #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
                                     ui.label(tl!("Source"));
                                 }
@@ -878,7 +881,7 @@ pub(crate) fn about_tab(ui: &mut Ui) {
         .min_scrolled_height(ABOUT_HEIGHT)
         .max_height(ABOUT_HEIGHT)
         .auto_shrink([false, false])
-        .show(ui, |ui| {
+        .host_show(ui, |ui| {
             for (title, text) in texts.iter() {
                 egui::CollapsingHeader::new(RichText::new(title.as_str()).font(semibold(13.0))).id_salt(("language_data", title.as_str())).show(
                     ui,

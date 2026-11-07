@@ -10,6 +10,7 @@ struct Pen<'a> {
     c: Color32,
     a: Color32,
     w: f32,
+    host_ink: Option<Color32>,
 }
 
 impl Pen<'_> {
@@ -21,8 +22,11 @@ impl Pen<'_> {
         let o = self.r.center() - vec2(10.0 * s, 10.0 * s);
         pos2(o.x + x * s, o.y + y * s)
     }
+    fn ink(&self, c: Color32) -> Color32 {
+        if c == Color32::TRANSPARENT { c } else { self.host_ink.unwrap_or(c) }
+    }
     fn stroke(&self, c: Color32) -> Stroke {
-        Stroke::new(self.w * self.s(), c)
+        Stroke::new(self.w * self.s(), self.ink(c))
     }
     fn line(&self, pts: &[(f32, f32)]) {
         self.line_c(pts, self.c);
@@ -37,23 +41,23 @@ impl Pen<'_> {
     }
     fn fill(&self, pts: &[(f32, f32)], c: Color32) {
         let v: Vec<Pos2> = pts.iter().map(|&(x, y)| self.pt(x, y)).collect();
-        self.p.add(Shape::convex_polygon(v, c, Stroke::NONE));
+        self.p.add(Shape::convex_polygon(v, self.ink(c), Stroke::NONE));
     }
     fn rect(&self, x0: f32, y0: f32, x1: f32, y1: f32, c: Color32) {
         self.p.rect_stroke(Rect::from_min_max(self.pt(x0, y0), self.pt(x1, y1)), 1.0, self.stroke(c), egui::StrokeKind::Middle);
     }
     fn frect(&self, x0: f32, y0: f32, x1: f32, y1: f32, c: Color32) {
-        self.p.rect_filled(Rect::from_min_max(self.pt(x0, y0), self.pt(x1, y1)), 0.5, c);
+        self.p.rect_filled(Rect::from_min_max(self.pt(x0, y0), self.pt(x1, y1)), 0.5, self.ink(c));
     }
     fn circle(&self, x: f32, y: f32, r: f32, c: Color32) {
         self.p.circle_stroke(self.pt(x, y), r * self.s(), self.stroke(c));
     }
     fn fcircle(&self, x: f32, y: f32, r: f32, c: Color32) {
-        self.p.circle_filled(self.pt(x, y), r * self.s(), c);
+        self.p.circle_filled(self.pt(x, y), r * self.s(), self.ink(c));
     }
     fn text(&self, x: f32, y: f32, size: f32, t: &str, c: Color32, bold: bool) {
         let font = if bold { crate::theme::semibold(size * self.s()) } else { FontId::proportional(size * self.s()) };
-        self.p.text(self.pt(x, y), egui::Align2::CENTER_CENTER, t, font, c);
+        self.p.text(self.pt(x, y), egui::Align2::CENTER_CENTER, t, font, self.ink(c));
     }
     /// Horizontal text lines (a paragraph).
     fn lines(&self, x0: f32, x1: f32, ys: &[f32]) {
@@ -73,7 +77,8 @@ impl Pen<'_> {
 
 /// Paint icon `name` into `r`. `c` is the line colour; the accent comes from the theme.
 pub fn paint(p: &Painter, r: Rect, name: &str, c: Color32, accent: Color32) {
-    let pen = Pen { p, r, c, a: accent, w: 1.25 };
+    let host_ink = crate::theme::HOST_EMBEDDED.then(|| crate::theme::surface(p.ctx(), "icon", c));
+    let pen = Pen { p, r, c, a: accent, w: 1.25, host_ink };
     if let Some(kind) = name.strip_prefix("shape.")
         && shape(&pen, kind)
     {

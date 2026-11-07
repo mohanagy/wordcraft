@@ -3,6 +3,8 @@
 //! command (`insert.chart`, `chart.type`, `chart.editData`), so agents get the same result
 //! without the dialog. Shown through [`crate::dialogs_insert::InsertDialog`].
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use egui::{Color32, Pos2, Rect, Sense, Shape, Stroke, Ui, pos2, vec2};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -224,7 +226,7 @@ pub fn type_ui(app: &mut WordApp, ui: &mut Ui, f: &mut ChartTypeForm) -> bool {
                 crate::theme::regular(11.0),
                 t.text,
             );
-            let resp = resp.on_hover_text(tl!(kind.label()));
+            let resp = resp.host_hover_text(tl!(kind.label()));
             if resp.clicked() {
                 f.kind = kind;
             }
@@ -255,7 +257,7 @@ pub fn data_ui(app: &mut WordApp, ui: &mut Ui, f: &mut ChartDataForm) -> bool {
     let mut remove_series = None;
     let mut remove_row = None;
     let (can_remove_series, can_remove_row) = (f.names.len() > 1, f.categories.len() > 1);
-    egui::ScrollArea::horizontal().id_salt("chart_data_h").max_width(760.0).show(ui, |ui| {
+    egui::ScrollArea::horizontal().id_salt("chart_data_h").max_width(760.0).host_show(ui, |ui| {
         crate::rtl::vertical(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.add_sized([CELL_W, ROW_H - 4.0], egui::Label::new(egui::RichText::new(tl!("Categories")).strong()));
@@ -265,7 +267,7 @@ pub fn data_ui(app: &mut WordApp, ui: &mut Ui, f: &mut ChartDataForm) -> bool {
                     let x = ui
                         .add_enabled_ui(can_remove_series, |ui| ui.add_sized([X_W, ROW_H - 4.0], egui::Button::new("×")))
                         .inner
-                        .on_hover_text(tl!("Remove series"));
+                        .host_hover_text(tl!("Remove series"));
                     if x.clicked() {
                         remove_series = Some(j);
                     }
@@ -273,7 +275,7 @@ pub fn data_ui(app: &mut WordApp, ui: &mut Ui, f: &mut ChartDataForm) -> bool {
             });
             ui.separator();
             let rows = f.categories.len();
-            egui::ScrollArea::vertical().id_salt("chart_data_v").max_height(280.0).show_rows(ui, ROW_H, rows, |ui, range| {
+            egui::ScrollArea::vertical().id_salt("chart_data_v").max_height(280.0).host_show_rows(ui, ROW_H, rows, |ui, range| {
                 for i in range {
                     ui.horizontal(|ui| {
                         if let Some(c) = f.categories.get_mut(i) {
@@ -282,7 +284,7 @@ pub fn data_ui(app: &mut WordApp, ui: &mut Ui, f: &mut ChartDataForm) -> bool {
                         let x = ui
                             .add_enabled_ui(can_remove_row, |ui| ui.add_sized([X_W, ROW_H - 4.0], egui::Button::new("×")))
                             .inner
-                            .on_hover_text(tl!("Remove row"));
+                            .host_hover_text(tl!("Remove row"));
                         if x.clicked() {
                             remove_row = Some(i);
                         }

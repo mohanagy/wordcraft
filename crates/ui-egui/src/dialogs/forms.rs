@@ -1,5 +1,6 @@
 use super::chrome::buttons;
 use super::{MeasureExt, Sense, Serialize, Tokens, Ui, Value, WordApp, json, semibold, vec2};
+use crate::theme::HostScrollExt as _;
 
 /// The Custom tab of File › Info › Properties › Advanced Properties (#2982): the document's
 /// custom properties, edited as a working copy. OK sends the whole difference from what the
@@ -486,7 +487,7 @@ pub(super) fn custom_properties(app: &mut WordApp, ui: &mut Ui, f: &mut CustomPr
     let mut clicked = None;
     let rows = f.props.len().clamp(1, 8);
     let row_h = ui.spacing().interact_size.y + ui.spacing().item_spacing.y;
-    egui::ScrollArea::vertical().id_salt("custom_props").max_height(rows as f32 * row_h + 4.0).auto_shrink([false, true]).show(ui, |ui| {
+    egui::ScrollArea::vertical().id_salt("custom_props").max_height(rows as f32 * row_h + 4.0).auto_shrink([false, true]).host_show(ui, |ui| {
         if f.props.is_empty() {
             ui.label(egui::RichText::new(tl!("This document has no custom properties.")).color(t.text_dim));
         }

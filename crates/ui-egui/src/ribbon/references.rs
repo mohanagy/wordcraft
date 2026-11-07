@@ -60,6 +60,7 @@ pub(super) fn references(app: &mut WordApp, ui: &mut Ui) {
             small(ui, app, "showNotes", Some("Show Notes"), "Show Notes", crate::widgets::ButtonAction::new("references.notes", json!({}), false));
         });
     });
+    #[cfg(not(all(feature = "embedded", target_arch = "wasm32")))]
     group(ui, "Research", None, app, |ui, app| {
         big(ui, app, "researcher", "Researcher", "references.researcher", json!({}), false);
     });

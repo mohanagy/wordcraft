@@ -1,5 +1,7 @@
 //! The ribbon: tab strip and every tab's groups. Each control runs a command by id.
 
+use crate::theme::HostHoverExt as _;
+use crate::theme::HostScrollExt as _;
 use egui::{Align2, Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
@@ -208,7 +210,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                                     );
                                 }
                                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, share));
-                                if resp.on_hover_text(tl!("Export a copy to share (PDF, Word document)")).clicked() {
+                                if resp.host_hover_text(tl!("Export a copy to share (PDF, Word document)")).clicked() {
                                     let _ = app.run("ui.backstage", json!({"value": true, "page": "export"}));
                                 }
                                 ui.add_space(6.0);
@@ -295,7 +297,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                                         color,
                                     );
                                 }
-                                let resp = if cut { resp.on_hover_text(shown) } else { resp };
+                                let resp = if cut { resp.host_hover_text(shown) } else { resp };
                                 if active {
                                     let u = Rect::from_center_size(pos2(r.center().x, r.max.y - 2.0), vec2(w - 16.0, 3.0));
                                     ui.painter().rect_filled(u, 2.0, t.accent);
@@ -332,7 +334,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                                 // "»" means nothing read aloud: the button says what it holds.
                                 let more = tl!("More tabs");
                                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, more));
-                                let resp = resp.on_hover_text(more);
+                                let resp = resp.host_hover_text(more);
                                 crate::rtl::menu(&resp).show(|ui| {
                                     for (tab, shown) in left_out {
                                         if ui.selectable_label(app.ui.tab == tab, shown).clicked() {
@@ -353,7 +355,10 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     egui::Panel::top("ribbon")
         .exact_size(CONTENT_H + LABEL_H + 10.0)
         .frame(
-            egui::Frame::NONE.fill(t.ribbon).inner_margin(egui::Margin { left: 8, right: 8, top: 4, bottom: 4 }).stroke(Stroke::new(1.0, t.border)),
+            egui::Frame::NONE
+                .fill(crate::theme::surface(ui.ctx(), "toolstrip", t.ribbon))
+                .inner_margin(egui::Margin { left: 8, right: 8, top: 4, bottom: 4 })
+                .stroke(Stroke::new(1.0, t.border)),
         )
         .show(ui, |ui| {
             // Right-click on the ribbon (outside a button): Customize Ribbon. Registered first, so
@@ -386,7 +391,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                 area = area.horizontal_scroll_offset(x);
             }
             let mut measured = 0.0;
-            let scroll = area.show(ui, |ui| {
+            let scroll = area.host_show(ui, |ui| {
                 let size = vec2(if rtl { row_w } else { ui.available_size_before_wrap().x }, ui.available_size_before_wrap().y);
                 let body = |ui: &mut Ui| {
                     ui.spacing_mut().item_spacing = vec2(2.0, 2.0);

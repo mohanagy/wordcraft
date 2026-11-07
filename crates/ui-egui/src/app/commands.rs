@@ -29,7 +29,7 @@ impl WordApp {
     /// Save / Don't Save / Cancel, and the command runs once that is answered (`ui.saveChanges`).
     pub fn run(&mut self, id: &str, params: Value) -> Result<Value, String> {
         #[cfg(all(feature = "embedded", target_arch = "wasm32"))]
-        if self.ctx.as_ref().is_some_and(|ctx| !crate::embedded::command_allowed(ctx, id, &params)) {
+        if self.ctx.as_ref().is_some_and(|ctx| !crate::theme::host_command_allowed(ctx, id, &params)) {
             return Err("Command hidden by the embedding host".into());
         }
         #[cfg(all(feature = "embedded", target_arch = "wasm32"))]

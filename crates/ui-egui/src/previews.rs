@@ -1,6 +1,7 @@
 //! Rendered previews: the Styles gallery, font menu entries, table and style-set tiles. Each is a
 //! tiny document laid out and rasterised by the real engine, cached as a texture.
 
+use crate::theme::HostHoverExt as _;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -606,7 +607,7 @@ pub fn style_gallery(app: &mut WordApp, ui: &mut Ui, state: &Value) {
                 ui.close();
             }
         });
-        if resp.on_hover_text(name).clicked() {
+        if resp.host_hover_text(name).clicked() {
             let _ = app.run("para.style", json!({"style": id}));
         }
     }
@@ -669,7 +670,7 @@ pub fn style_set_gallery(app: &mut WordApp, ui: &mut Ui) {
             let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2((ir.width() / sz.x).min(1.0), (ir.height() / sz.y).min(1.0)));
             ui.painter().image(h.id(), ir, uv, preview_tint(&t, false));
         }
-        if resp.on_hover_text(format!("Style set: {name}")).clicked() {
+        if resp.host_hover_text(format!("Style set: {name}")).clicked() {
             let _ = app.run("design.styleSet", json!({"name": name}));
         }
     }

@@ -2,6 +2,7 @@
 //! WordArt Styles), Text Fill, Text Outline and Text Effects (Shadow, Glow, Reflection,
 //! Transform). Previews are drawn in code from our own styles and the warp geometry itself.
 
+use crate::theme::HostHoverExt as _;
 use egui::{Align2, Color32, Pos2, Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::json;
 use wordcraft_doc::Rgb;
@@ -24,7 +25,7 @@ fn cell(ui: &mut Ui, w: f32, h: f32, tip: &str, paint: impl FnOnce(&egui::Painte
     ui.painter().rect_filled(r, 3.0, bg);
     ui.painter().rect_stroke(r, 3.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
     paint(ui.painter(), r.shrink(3.0));
-    resp.on_hover_text(crate::tl!(tip)).clicked()
+    resp.host_hover_text(crate::tl!(tip)).clicked()
 }
 
 /// A letter "A" drawn in WordArt style `id` (its fill, outline, shadow and glow, roughly).

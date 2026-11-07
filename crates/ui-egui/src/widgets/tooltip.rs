@@ -77,9 +77,13 @@ pub(super) fn show_hint(resp: &Response, title: &str, notes: &[String]) {
     if resp.hovered() || !resp.has_focus() {
         // A response from a disabled `Ui` only shows hints through `for_disabled`.
         if resp.enabled() {
-            egui::Tooltip::for_enabled(resp).show(add);
+            let mut tip = egui::Tooltip::for_enabled(resp);
+            tip.popup = tip.popup.frame(crate::theme::tooltip_frame(ctx));
+            tip.show(add);
         } else {
-            egui::Tooltip::for_disabled(resp).show(add);
+            let mut tip = egui::Tooltip::for_disabled(resp);
+            tip.popup = tip.popup.frame(crate::theme::tooltip_frame(ctx));
+            tip.show(add);
         }
     }
     if let Some(waited) = since_key {
@@ -90,7 +94,9 @@ pub(super) fn show_hint(resp: &Response, title: &str, notes: &[String]) {
         if waited < delay {
             ctx.request_repaint_after_secs(delay - waited);
         } else if !resp.hovered() && pointer_idle && !pointer_over_other && !egui::Popup::is_any_open(ctx) {
-            egui::Tooltip::for_widget(resp).show(add);
+            let mut tip = egui::Tooltip::for_widget(resp);
+            tip.popup = tip.popup.frame(crate::theme::tooltip_frame(ctx));
+            tip.show(add);
         }
     }
 }

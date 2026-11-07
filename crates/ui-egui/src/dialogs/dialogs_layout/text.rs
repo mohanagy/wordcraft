@@ -1,4 +1,5 @@
 use super::{LineNumberRestart, MeasureExt, Serialize, Ui, Value, WordApp, buttons, heading, json, run, unit, vec2};
+use crate::theme::HostScrollExt as _;
 
 // ---------------------------------------------------------------------------------------------
 // Line Numbers
@@ -329,7 +330,7 @@ pub(super) fn language_ui(app: &mut WordApp, ui: &mut Ui, f: &mut LanguageForm) 
     ui.label(tl!("Mark selected text as:"));
     let list = crate::ribbon::language_list(&f.lang);
     egui::Frame::NONE.stroke(egui::Stroke::new(1.0, crate::theme::Tokens::get(ui.ctx()).border_strong)).inner_margin(4.0).show(ui, |ui| {
-        egui::ScrollArea::vertical().max_height(220.0).min_scrolled_height(220.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(220.0).min_scrolled_height(220.0).host_show(ui, |ui| {
             ui.set_min_width(300.0);
             for (tag, name) in &list {
                 let on = crate::ribbon::same_language(&f.lang, tag);
